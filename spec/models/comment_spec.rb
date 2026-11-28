@@ -38,4 +38,22 @@ RSpec.describe Comment, type: :model do
       expect(comment.team_membership).to eq(team_membership)
     end
   end
+
+  describe "display_author_name" do
+    it "所属中の投稿者はユーザー名を返すこと" do
+      comment = create(:comment)
+
+      expect(comment.display_author_name).to eq(comment.team_membership.user.name)
+    end
+
+    it "退出済みの投稿者は「チーム離脱済み」を返すこと" do
+      comment = create(:comment)
+      comment.team_membership.update!(
+        status: "left",
+        left_at: Time.current
+      )
+
+      expect(comment.display_author_name).to eq("チーム離脱済み")
+    end
+  end
 end
