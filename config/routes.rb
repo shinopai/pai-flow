@@ -1,3 +1,5 @@
+# rubocop:disable Metrics/BlockLength
+
 Rails.application.routes.draw do
   devise_for :users,
              skip: [:registrations],
@@ -41,6 +43,10 @@ Rails.application.routes.draw do
 
     resources :invitations, only: %i[index create destroy]
 
+    get "tasks/search",
+        to: "tasks#search",
+        as: :search_tasks
+
     resources :projects, only: %i[index create show update destroy] do
       patch "tasks/reorder",
             to: "tasks#reorder",
@@ -76,3 +82,5 @@ Rails.application.routes.draw do
   # Defines the root path route ("/")
   # root "posts#index"
 end
+
+# rubocop:enable Metrics/BlockLength

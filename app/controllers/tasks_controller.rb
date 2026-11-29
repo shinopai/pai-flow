@@ -1,7 +1,12 @@
+# frozen_string_literal: true
+
 class TasksController < ApplicationController
+  include Tasks::SearchActions
+
   before_action :authenticate_user!
   before_action :set_team
-  before_action :set_project
+  # rubocop:disable-next Rails/LexicallyScopedActionFilter
+  before_action :set_project, except: :search
   before_action :set_task, only: %i[update destroy]
   before_action :set_parent_task, only: :create_subtask
 
