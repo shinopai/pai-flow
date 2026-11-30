@@ -119,11 +119,17 @@ RSpec.describe "Teams", type: :request do
 
   describe "GET /teams/:id" do
     context "有効なチーム所属がある場合" do
-      it "チーム画面を表示できる" do
+      it "ダッシュボード用データを取得してチーム画面を表示できる" do
         team = create(:team)
         create(:team_membership, team: team, user: user)
 
         sign_in(user)
+
+        expect(Teams::DashboardDataService)
+          .to receive(:call)
+          .with(team: team, user: user)
+          .and_return(tasks: [], projects: [])
+
         get team_path(team)
 
         expect(response).to have_http_status(:ok)
@@ -135,6 +141,9 @@ RSpec.describe "Teams", type: :request do
         team = create(:team)
 
         sign_in(user)
+
+        expect(Teams::DashboardDataService).not_to receive(:call)
+
         get team_path(team)
 
         expect(response).to have_http_status(:forbidden)

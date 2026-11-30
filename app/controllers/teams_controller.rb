@@ -23,6 +23,11 @@ class TeamsController < ApplicationController
   def show
     authorize @team, :show?
 
+    @dashboard_data = Teams::DashboardDataService.call(
+      team: @team,
+      user: current_user
+    )
+
     head :ok
   end
 
