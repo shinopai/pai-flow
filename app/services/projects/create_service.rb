@@ -21,7 +21,7 @@ module Projects
     end
 
     def call
-      Team.transaction do
+      @team.with_lock do
         membership = find_assignee_membership!
         project = build_project(membership)
         project.save!

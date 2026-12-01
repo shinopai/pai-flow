@@ -83,8 +83,13 @@ RSpec.describe Invitations::CreateService do
       expect(ActionMailer::Base.deliveries).to be_empty
     end
 
-    it "同じチーム・同じユーザーへのPending招待が存在する場合は招待できない" do
-      create(:invitation, team:, invitee:, invited_by: owner)
+    it "既存のPending招待を取消済みにして新しい招待を作成する" do
+      previous_invitation = create(
+        :invitation,
+        team:,
+        invitee:,
+        invited_by: owner
+      )
 
       expect do
         described_class.call(
@@ -92,10 +97,20 @@ RSpec.describe Invitations::CreateService do
           invited_by: owner,
           email: invitee.email
         )
-      end.to raise_error(ActiveRecord::RecordInvalid)
+      end.to change(Invitation, :count).by(1)
+                                       .and change { ActionMailer::Base.deliveries.count }.by(1)
 
-      expect(Invitation.count).to eq(1)
-      expect(ActionMailer::Base.deliveries).to be_empty
+      expect(previous_invitation.reload.status).to eq("cancelled")
+
+      new_invitation = Invitation.where.not(id: previous_invitation.id).last
+
+      expect(new_invitation.status).to eq("pending")
+      expect(new_invitation.invitee).to eq(invitee)
+      expect(
+        Invitation.where(team:, invitee:, status: "pending").count
+      ).to eq(1)
+
+      expect(ActionMailer::Base.deliveries.last.to).to eq([invitee.email])
     end
 
     it "取消済みの招待が存在する場合は新しい招待を作成できる" do

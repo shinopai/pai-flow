@@ -23,10 +23,12 @@ module Tasks
     end
 
     def call
-      @task.project.with_lock do
-        @task.with_lock do
-          validate_project_active!
-          update_task!
+      @task.project.team.with_lock do
+        @task.project.with_lock do
+          @task.with_lock do
+            validate_project_active!
+            update_task!
+          end
         end
       end
 

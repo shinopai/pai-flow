@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 module Tasks
   class CreateService
     ALLOWED_ATTRIBUTES = %i[
@@ -35,12 +37,14 @@ module Tasks
     def call
       task = nil
 
-      @project.with_lock do
-        task = build_task
-        ensure_project_active!(task)
-        ensure_parent_task_valid!(task)
-        assign_assignee!(task)
-        task.save!
+      @project.team.with_lock do
+        @project.with_lock do
+          task = build_task
+          ensure_project_active!(task)
+          ensure_parent_task_valid!(task)
+          assign_assignee!(task)
+          task.save!
+        end
       end
 
       task

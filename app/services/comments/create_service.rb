@@ -17,15 +17,23 @@ module Comments
     end
 
     def call
-      comment = @task.comments.build(@attributes)
+      comment = nil
 
-      ensure_project_active!(comment)
+      @task.project.team.with_lock do
+        @task.project.with_lock do
+          @task.with_lock do
+            comment = @task.comments.build(@attributes)
 
-      membership = find_membership
-      ensure_membership_valid!(comment, membership)
+            ensure_project_active!(comment)
 
-      comment.team_membership = membership
-      comment.save!
+            membership = find_membership
+            ensure_membership_valid!(comment, membership)
+
+            comment.team_membership = membership
+            comment.save!
+          end
+        end
+      end
 
       comment
     end

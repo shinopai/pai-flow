@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 module Invitations
   class AcceptService
     def self.call(invitation:, user:)
@@ -10,13 +12,13 @@ module Invitations
     end
 
     def call
-      Invitation.transaction do
-        @invitation.lock!
+      @invitation.team.with_lock do
+        @invitation.with_lock do
+          validate_invitation!
 
-        validate_invitation!
-
-        accept_invitation!
-        create_membership!
+          accept_invitation!
+          create_membership!
+        end
       end
     end
 

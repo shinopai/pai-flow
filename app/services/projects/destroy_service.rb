@@ -11,8 +11,10 @@ module Projects
     end
 
     def call
-      @project.with_lock do
-        @project.destroy!
+      @project.team.with_lock do
+        @project.with_lock do
+          @project.destroy!
+        end
       end
     end
   end

@@ -11,8 +11,10 @@ module Projects
     end
 
     def call
-      @project.with_lock do
-        @project.update!(archived_at: nil) if @project.archived_at.present?
+      @project.team.with_lock do
+        @project.with_lock do
+          @project.update!(archived_at: nil) if @project.archived_at.present?
+        end
       end
 
       @project

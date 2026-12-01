@@ -18,9 +18,11 @@ module Projects
     end
 
     def call
-      @project.with_lock do
-        validate_not_archived!
-        update_project!
+      @project.team.with_lock do
+        @project.with_lock do
+          validate_not_archived!
+          update_project!
+        end
       end
 
       @project

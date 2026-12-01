@@ -17,12 +17,14 @@ module Tasks
     end
 
     def call
-      @project.with_lock do
-        validate_project_active!
-        validate_task_ids_format!
-        find_parent_task! if @parent_task_id.present?
+      @project.team.with_lock do
+        @project.with_lock do
+          validate_project_active!
+          validate_task_ids_format!
+          find_parent_task! if @parent_task_id.present?
 
-        reorder_tasks!(target_tasks.lock.to_a)
+          reorder_tasks!(target_tasks.lock.to_a)
+        end
       end
     end
 

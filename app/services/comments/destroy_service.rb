@@ -12,19 +12,36 @@ module Comments
     end
 
     def call
-      @comment.task.project.with_lock do
-        @comment.with_lock do
-          validate_project_active!
-          validate_membership!
-
-          @comment.destroy!
-        end
-      end
-
+      with_locked_records { destroy_comment! }
       @comment
     end
 
     private
+
+    def with_locked_records(&)
+      @comment.task.project.team.with_lock do
+        with_project_lock(&)
+      end
+    end
+
+    def with_project_lock(&)
+      @comment.task.project.with_lock do
+        with_task_lock(&)
+      end
+    end
+
+    def with_task_lock(&)
+      @comment.task.with_lock do
+        @comment.with_lock(&)
+      end
+    end
+
+    def destroy_comment!
+      validate_project_active!
+      validate_membership!
+
+      @comment.destroy!
+    end
 
     def validate_project_active!
       return if @comment.task.project.archived_at.nil?
