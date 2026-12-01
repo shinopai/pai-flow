@@ -37,6 +37,14 @@ class User < ApplicationRecord
   validates :name, presence: true, length: { maximum: 50 }
   validates :password_confirmation, presence: true, on: :create
 
+  validates :last_selected_task_view,
+            presence: true,
+            inclusion: { in: %w[list kanban calendar] }
+
+  validates :last_selected_task_sort,
+            presence: true,
+            inclusion: { in: %w[manual due_date priority status created_at] }
+
   def send_devise_notification(notification, *args)
     result = super
 

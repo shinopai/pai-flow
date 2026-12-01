@@ -62,6 +62,62 @@ RSpec.describe User, type: :model do
       expect(user).not_to be_valid
       expect(user.errors[:password_confirmation]).to be_present
     end
+
+    it "タスク表示形式の初期値がlistであること" do
+      user = build(:user)
+
+      expect(user.last_selected_task_view).to eq("list")
+    end
+
+    it "許可されたタスク表示形式であれば有効であること" do
+      %w[list kanban calendar].each do |view|
+        user = build(:user, last_selected_task_view: view)
+
+        expect(user).to be_valid
+      end
+    end
+
+    it "許可されていないタスク表示形式では無効であること" do
+      user = build(:user, last_selected_task_view: "invalid")
+
+      expect(user).not_to be_valid
+      expect(user.errors[:last_selected_task_view]).to be_present
+    end
+
+    it "タスク表示形式が空の場合は無効であること" do
+      user = build(:user, last_selected_task_view: nil)
+
+      expect(user).not_to be_valid
+      expect(user.errors[:last_selected_task_view]).to be_present
+    end
+
+    it "タスク一覧ソート条件の初期値がmanualであること" do
+      user = build(:user)
+
+      expect(user.last_selected_task_sort).to eq("manual")
+    end
+
+    it "許可されたタスク一覧ソート条件であれば有効であること" do
+      %w[manual due_date priority status created_at].each do |sort|
+        user = build(:user, last_selected_task_sort: sort)
+
+        expect(user).to be_valid
+      end
+    end
+
+    it "許可されていないタスク一覧ソート条件では無効であること" do
+      user = build(:user, last_selected_task_sort: "invalid")
+
+      expect(user).not_to be_valid
+      expect(user.errors[:last_selected_task_sort]).to be_present
+    end
+
+    it "タスク一覧ソート条件が空の場合は無効であること" do
+      user = build(:user, last_selected_task_sort: nil)
+
+      expect(user).not_to be_valid
+      expect(user.errors[:last_selected_task_sort]).to be_present
+    end
   end
 
   describe "confirmation instructions" do

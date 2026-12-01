@@ -24,6 +24,10 @@ Rails.application.routes.draw do
           to: "users/registrations#update"
   end
 
+  patch "/users/task_display_preferences",
+        to: "users/task_display_preferences#update",
+        as: :user_task_display_preferences
+
   get "up" => "rails/health#show", as: :rails_health_check
 
   resources :teams, only: %i[index show edit update] do
