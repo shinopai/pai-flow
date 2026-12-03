@@ -1,0 +1,46 @@
+@use "../abstracts" as *;
+
+// ==========================================================================
+// 1. レイアウト・インナー幅（中央寄せ基盤）
+// ==========================================================================
+.u-wrap {
+  width: 100%;
+  max-width: width("inner");
+  padding-left: space("md");
+  padding-right: space("md");
+  margin-left: auto;
+  margin-right: auto;
+}
+
+// ==========================================================================
+// 2. レイアウトの補助
+// ==========================================================================
+.u-flex {
+  display: flex !important;
+}
+
+.u-flex-column {
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+.u-grid {
+  display: grid !important;
+}
+
+// ==========================================================================
+// 3. フラッシュメッセージ
+// ==========================================================================
+.u-flash {
+  padding: space("sm") space("md");
+  color: color("bg-base");
+  border-radius: radius("md");
+}
+
+.u-flash--notice {
+  background-color: color("success");
+}
+
+.u-flash--alert {
+  background-color: color("danger");
+}

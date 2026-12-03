@@ -1,1 +1,8 @@
-// Sassy
+@use "base/reset";
+@use "base/base";
+
+// ヘッダー
+@use "layout/header";
+
+// メインエリア
+@use "layout/main-area";

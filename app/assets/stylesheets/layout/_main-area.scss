@@ -1,0 +1,11 @@
+@use "../abstracts" as *;
+
+.main-area {
+  max-width: width("inner");
+  margin: 0 auto;
+}
+
+.main-area__content {
+  flex: 1;
+  min-width: 0;
+}

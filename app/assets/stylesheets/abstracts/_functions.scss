@@ -1,0 +1,94 @@
+@use "sass:math";
+@use "sass:map";
+@use "sass:meta";
+@use "variables" as v;
+
+// ==========================================================================
+// 【関数三種の神器】モダンWeb制作・自動換算関数集（システム最適化版）
+// ==========================================================================
+
+// 単位を取り除く（数値だけにする）ための社内用ヘルパー関数
+@function _strip-unit($number) {
+  @if meta.type-of($number)=="number" and not math.is-unitless($number) {
+    @return math.div($number, $number * 0 + 1);
+  }
+
+  @return $number;
+}
+
+// --------------------------------------------------------------------------
+// 1. em() : 要素のフォントサイズを基準に、余白やサイズをemに換算
+// --------------------------------------------------------------------------
+@function em($size, $base-font-size: 16px, $precision: 3) {
+  $size: _strip-unit($size);
+  $base-font-size: _strip-unit($base-font-size);
+
+  $value: math.div($size, $base-font-size);
+  $factor: math.pow(10, $precision);
+  @return math.div(math.round($value * $factor), $factor) * 1em;
+}
+
+// --------------------------------------------------------------------------
+// 2. ls() : Figmaの文字間隔（Letter-spacing）数値をそのままemに換算
+// --------------------------------------------------------------------------
+@function ls($figma-value, $precision: 3) {
+  $figma-value: _strip-unit($figma-value);
+
+  $value: math.div($figma-value, 1000);
+  $factor: math.pow(10, $precision);
+  @return math.div(math.round($value * $factor), $factor) * 1em;
+}
+
+// --------------------------------------------------------------------------
+// 3. rem() : ルート（html=16px）を基準に、px数値をremに一発換算
+// --------------------------------------------------------------------------
+@function rem($px-value, $precision: 3) {
+  $px-value: _strip-unit($px-value);
+
+  $value: math.div($px-value, 16);
+  $factor: math.pow(10, $precision);
+  @return math.div(math.round($value * $factor), $factor) * 1rem;
+}
+
+// ==========================================================================
+// 【システム専用】ショートカット用関数（Variablesマップ取得用）
+// ==========================================================================
+
+// 共通の安全取得ヘルパー（キーが存在しない場合はコンパイルを強制停止する）
+@function _get-map-value($map, $key, $map-name) {
+  @if not map.has-key($map, $key) {
+    @error "キー '#{$key}' は $#{$map-name} マップに存在しません！スペルミスを確認してね。";
+  }
+
+  @return map.get($map, $key);
+}
+
+// 4. color() : カラーマップから安全に色を取得する
+@function color($key) {
+  @return _get-map-value(v.$colors, $key, "colors");
+}
+
+// 5. radius() : 角丸マップから安全にサイズを取得する
+@function radius($key) {
+  @return _get-map-value(v.$radii, $key, "radii");
+}
+
+// 6. z() : 重なり順（z-index）マップから安全に数値を取得する
+@function z($key) {
+  @return _get-map-value(v.$z-indexes, $key, "z-indexes");
+}
+
+// 7. fz() : フォントサイズマップから安全にサイズを取得する
+@function fz($key) {
+  @return _get-map-value(v.$font-sizes, $key, "font-sizes");
+}
+
+// 8. space() : スペーシングマップから安全にサイズを取得する
+@function space($key) {
+  @return _get-map-value(v.$spacings, $key, "spacings");
+}
+
+// 9. width() : 幅マップから安全にサイズを取得する
+@function width($key) {
+  @return _get-map-value(v.$widths, $key, "widths");
+}

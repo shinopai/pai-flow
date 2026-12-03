@@ -1,0 +1,160 @@
+@use "sass:math";
+@use "sass:map";
+@use "sass:meta";
+@use "variables" as v;
+@use "functions" as f;
+
+// ==========================================================================
+// ヘルパー：ブレイクポイントの値を取得する内部関数
+// ==========================================================================
+@function _get-breakpoint($breakpoint) {
+  $val: map.get(v.$breakpoints, $breakpoint);
+
+  @if $val !=null {
+    @return $val;
+  }
+
+  @if meta.type-of($breakpoint)=="number" and math.is-unitless($breakpoint) {
+    @return #{$breakpoint}px;
+  }
+
+  @return $breakpoint;
+}
+
+// ==========================================================================
+// 1. メディアクエリ（レスポンシブ）
+// ==========================================================================
+
+// 指定値未満（〜px未満）のスタイル ※境界被り防止で -0.02px
+@mixin max-screen($breakpoint) {
+  $value: _get-breakpoint($breakpoint);
+
+  @media screen and (max-width: ($value - 0.02px)) {
+    @content;
+  }
+}
+
+// 指定値以上（px〜から）のスタイル
+@mixin min-screen($breakpoint) {
+  $value: _get-breakpoint($breakpoint);
+
+  @media screen and (min-width: $value) {
+    @content;
+  }
+}
+
+// 指定範囲内（px〜px未満）のスタイル
+@mixin screen($min_breakpoint, $max_breakpoint) {
+  $min_value: _get-breakpoint($min_breakpoint);
+  $max_value: _get-breakpoint($max_breakpoint);
+
+  @media screen and (min-width: $min_value) and (max-width: ($max_value - 0.02px)) {
+    @content;
+  }
+}
+
+// ==========================================================================
+// 2. フォント指定（マップキー ＆ 生数値の両対応）
+// ==========================================================================
+@mixin font-set($size-key, $line-height: null, $letter-spacing: null) {
+  $font-size: map.get(v.$font-sizes, $size-key);
+
+  @if $font-size ==null {
+    // 生数値（16など）が渡された場合は rem 変換、すでに単位付きならそのまま
+    $font-size: if(meta.type-of($size-key)=="number" and math.is-unitless($size-key),
+        f.rem($size-key),
+        $size-key );
+  }
+
+  font-size: $font-size;
+
+  @if $line-height !=null {
+
+    // 比率（1.5など）ならそのまま適用
+    @if meta.type-of($line-height)=="number" and math.is-unitless($line-height) {
+      line-height: $line-height;
+    }
+
+    @else {
+      line-height: $line-height;
+    }
+  }
+
+  @if $letter-spacing !=null {
+    letter-spacing: f.ls($letter-spacing);
+  }
+
+  @content;
+}
+
+// ==========================================================================
+// 3. レイアウト・位置調整
+// ==========================================================================
+
+// Flexboxでの上下左右中央寄せ
+@mixin centering() {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+// 疑似要素（矢印やアイコンなどの配置用）
+@mixin set-pseudo($width: null, $height: null, $image: null, $center-v: true) {
+  content: "";
+  display: inline-block;
+  position: absolute;
+
+  @if $width !=null {
+    width: if(meta.type-of($width)=="number" and math.is-unitless($width),
+        f.rem($width),
+        $width );
+  }
+
+  @if $height !=null {
+    height: if(meta.type-of($height)=="number" and math.is-unitless($height),
+        f.rem($height),
+        $height );
+  }
+
+  @if $center-v {
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  @if $image !=null {
+    background: url($image) no-repeat center center;
+    background-size: contain;
+  }
+
+  @content;
+}
+
+// ==========================================================================
+// 4. テキスト・メディアのコントロール
+// ==========================================================================
+
+// 1行テキストのあふれを「…」に省略
+@mixin text-ellipsis() {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// 複数行テキストのあふれを「…」に省略
+@mixin line-clamp($lines: 3) {
+  display: -webkit-box;
+  -webkit-line-clamp: $lines;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+// レスポンシブ対応の縦横比維持
+@mixin aspect-ratio($width, $height) {
+  aspect-ratio: #{$width} / #{$height};
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}

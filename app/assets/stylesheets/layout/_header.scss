@@ -1,0 +1,87 @@
+@use "../abstracts" as *;
+
+.header {
+  width: 100%;
+  height: 76px;
+  color: color("bg-base");
+  background-color: color("bg-dark");
+}
+
+.header__inner {
+  grid-template-columns: minmax(0, 1fr) minmax(20rem, 1.5fr) minmax(0, 1fr);
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  padding-inline: space("xl");
+}
+
+.header__left {
+  align-items: center;
+  gap: space("md");
+  min-width: 0;
+}
+
+.header__center {
+  justify-content: center;
+  min-width: 0;
+}
+
+.header__right {
+  justify-content: flex-end;
+  align-items: center;
+  min-width: 0;
+}
+
+.header__team-button {
+  padding: space("sm");
+  color: color("bg-base");
+  font-size: fz("base");
+  white-space: nowrap;
+}
+
+.header__project-create-button {
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding-inline: space("md");
+  color: color("bg-base");
+  font-size: fz("base");
+  border: 1px solid rgba(color("bg-base"), 0.25);
+  border-radius: radius("full");
+  white-space: nowrap;
+}
+
+.header__search {
+  width: 100%;
+  max-width: 52rem;
+}
+
+.header__search-input {
+  width: 100%;
+  height: 48px;
+  padding-inline: space("md");
+  color: color("bg-base");
+  font-size: fz("base");
+  background-color: rgba(color("bg-base"), 0.2);
+  border: 1px solid transparent;
+  border-radius: radius("full");
+  outline: none;
+}
+
+.header__search-input::placeholder {
+  color: rgba(color("bg-base"), 0.75);
+}
+
+.header__search-input:focus {
+  border-color: color("focus");
+}
+
+.header__user-button {
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding-inline: space("sm");
+  color: color("bg-base");
+  font-size: fz("base");
+  white-space: nowrap;
+}
