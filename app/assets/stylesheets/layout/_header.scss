@@ -35,7 +35,7 @@
 .header__team-button {
   padding: space("sm");
   color: color("bg-base");
-  font-size: fz("base");
+  @include font-set("base", 1.5, 0);
   white-space: nowrap;
 }
 
