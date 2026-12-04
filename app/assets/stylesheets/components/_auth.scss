@@ -1,0 +1,155 @@
+@use "../abstracts" as *;
+
+// 認証画面レイアウト
+.auth-layout {
+  @include centering();
+  min-height: 100vh;
+  padding: space("lg") space("md");
+  background-color: color("bg-sub");
+}
+
+.auth-layout__content {
+  width: 100%;
+  max-width: width("modal-sm");
+}
+
+// 認証フォーム
+.auth-form {
+  width: 100%;
+  padding: space("xl");
+  background-color: color("bg-base");
+  border-radius: radius("lg");
+}
+
+.auth-form__title {
+  margin-bottom: space("lg");
+  color: color("text-main");
+  @include font-set("xl", 1.4, 0);
+  font-weight: 700;
+  text-align: center;
+}
+
+// フォーム共通
+.form {
+  width: 100%;
+}
+
+.form__group {
+  margin-bottom: space("md");
+}
+
+.form__label {
+  display: block;
+  margin-bottom: space("xs");
+  color: color("text-main");
+  @include font-set("sm", 1.5, 0);
+  font-weight: 600;
+}
+
+.form__input {
+  width: 100%;
+  padding: space("sm") space("md");
+  color: color("text-main");
+  background-color: color("bg-base");
+  border: 1px solid color("muted");
+  border-radius: radius("md");
+  @include font-set("sm", 1.5, 0);
+}
+
+.form__input:focus {
+  border-color: color("focus");
+  outline: 2px solid color("focus");
+  outline-offset: 1px;
+}
+
+.form__hint {
+  margin-bottom: space("xs");
+  color: color("text-sub");
+  @include font-set("xs", 1.5, 0);
+}
+
+.form__actions {
+  margin-top: space("lg");
+}
+
+.form__submit {
+  width: 100%;
+  padding: space("md");
+  color: color("bg-base");
+  background-color: color("focus");
+  border: none;
+  border-radius: radius("md");
+  @include font-set("sm", 1.5, 0);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.form__submit:hover {
+  opacity: 0.9;
+}
+
+// 認証画面のリンク
+.auth-form__links {
+  margin-top: space("lg");
+  text-align: center;
+}
+
+.auth-form__link {
+  margin-top: space("sm");
+  @include font-set("sm", 1.5, 0);
+}
+
+.auth-form__link a {
+  color: color("focus");
+  text-decoration: none;
+}
+
+.auth-form__link a:hover {
+  text-decoration: underline;
+}
+
+// 認証エラー
+.auth-form__errors {
+  margin-bottom: space("md");
+  padding: space("md");
+  color: color("text-main");
+  background-color: color("bg-sub");
+  border-left: 3px solid color("danger");
+  border-radius: radius("sm");
+}
+
+.auth-form__errors-title {
+  @include font-set("sm", 1.5, 0);
+  font-weight: 700;
+}
+
+.auth-form__errors-list {
+  margin-top: space("xs");
+  padding-left: space("lg");
+  @include font-set("sm", 1.5, 0);
+}
+
+// フラッシュメッセージ
+.u-flash {
+  margin-bottom: space("md");
+  padding: space("md");
+  color: color("text-main");
+  background-color: color("bg-base");
+  border-radius: radius("md");
+  @include font-set("sm", 1.5, 0);
+}
+
+.u-flash--notice {
+  border-left: 3px solid color("success");
+}
+
+.u-flash--alert {
+  border-left: 3px solid color("danger");
+}
+
+// スマートフォン対応
+@include max-screen("sm") {
+  .auth-form {
+    padding: space("lg");
+  }
+}

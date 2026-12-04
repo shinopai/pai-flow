@@ -1,6 +1,8 @@
 class ApplicationController < ActionController::Base
   include Pundit::Authorization
 
+  layout :layout_by_resource
+
   before_action :configure_permitted_parameters, if: :devise_controller?
 
   rescue_from Pundit::NotAuthorizedError, with: :user_not_authorized
@@ -12,6 +14,10 @@ class ApplicationController < ActionController::Base
   stale_when_importmap_changes
 
   protected
+
+  def layout_by_resource
+    devise_controller? ? "devise" : "application"
+  end
 
   def configure_permitted_parameters
     devise_parameter_sanitizer.permit(:sign_up, keys: [:name])

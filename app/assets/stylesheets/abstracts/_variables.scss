@@ -88,5 +88,10 @@ $z-indexes: (
 // ── 要素の基本幅 ──
 $widths: (
   "inner": 1200px,
-  "small-inner": 800px
+  "small-inner": 800px,
+  "sidebar": 260px,
+  "list-pane": 320px,
+  "modal-sm": 400px,
+  "modal-md": 600px,
+  "modal-lg": 800px
 );

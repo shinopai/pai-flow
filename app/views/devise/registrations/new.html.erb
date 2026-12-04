@@ -1,38 +1,55 @@
-<div class="auth">
-  <h2 class="auth__title">Sign up</h2>
+<section class="auth-form" aria-labelledby="auth-form-title">
+  <h1 class="auth-form__title" id="auth-form-title">新規登録</h1>
 
-  <%= form_for(resource, as: resource_name, url: registration_path(resource_name), html: { class: "auth__form" }) do |f| %>
+  <%= form_for(resource, as: resource_name, url: registration_path(resource_name), html: { class: "form u-flex-column", novalidate: true }) do |f| %>
     <%= render "devise/shared/error_messages", resource: resource %>
 
-    <div class="auth__field">
-      <p><%= f.label :name, class: "auth__label" %></p>
-      <p><%= f.text_field :name, autofocus: true, autocomplete: "name", class: "auth__input" %></p>
+    <div class="form__group">
+      <%= f.label :name, "名前", class: "form__label" %>
+      <%= f.text_field :name,
+                       autofocus: true,
+                       autocomplete: "name",
+                       required: true,
+                       class: "form__input" %>
     </div>
 
-    <div class="auth__field">
-      <p><%= f.label :email, class: "auth__label" %></p>
-      <p><%= f.email_field :email, autocomplete: "email", class: "auth__input" %></p>
+    <div class="form__group">
+      <%= f.label :email, "メールアドレス", class: "form__label" %>
+      <%= f.email_field :email,
+                        autocomplete: "email",
+                        required: true,
+                        class: "form__input" %>
     </div>
 
-    <div class="auth__field">
-      <p>
-        <%= f.label :password, class: "auth__label" %>
-        <% if @minimum_password_length %>
-          <em class="auth__hint">(<%= @minimum_password_length %> characters minimum)</em>
-        <% end %>
-      </p>
-      <p><%= f.password_field :password, autocomplete: "new-password", class: "auth__input" %></p>
+    <div class="form__group">
+      <%= f.label :password, "パスワード", class: "form__label" %>
+
+      <% if @minimum_password_length %>
+        <p class="form__hint">
+          <%= @minimum_password_length %>文字以上で入力してください
+        </p>
+      <% end %>
+
+      <%= f.password_field :password,
+                           autocomplete: "new-password",
+                           required: true,
+                           class: "form__input" %>
     </div>
 
-    <div class="auth__field">
-      <p><%= f.label :password_confirmation, class: "auth__label" %></p>
-      <p><%= f.password_field :password_confirmation, autocomplete: "new-password", class: "auth__input" %></p>
+    <div class="form__group">
+      <%= f.label :password_confirmation, "パスワード確認", class: "form__label" %>
+      <%= f.password_field :password_confirmation,
+                           autocomplete: "new-password",
+                           required: true,
+                           class: "form__input" %>
     </div>
 
-    <div class="auth__actions">
-      <%= f.submit "Sign up", class: "auth__submit" %>
+    <div class="form__actions">
+      <%= f.submit "新規登録", class: "form__submit" %>
     </div>
   <% end %>
 
-  <%= render "devise/shared/links" %>
-</div>
+  <div class="auth-form__links">
+    <%= render "devise/shared/links" %>
+  </div>
+</section>

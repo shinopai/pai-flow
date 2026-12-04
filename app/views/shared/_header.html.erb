@@ -34,6 +34,13 @@
         <button type="button" class="header__user-button u-flex">
           ユーザーメニュー
         </button>
+
+        <div class="header__user-menu-items">
+          <%= button_to "ログアウト",
+                destroy_user_session_path,
+                method: :delete,
+                class: "header__logout-button" %>
+        </div>
       </div>
     </div>
 
