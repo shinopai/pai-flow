@@ -1,5 +1,7 @@
 module Users
   class RegistrationsController < Devise::RegistrationsController
+    layout "application", only: %i[edit update]
+
     before_action :configure_account_update_params, only: [:update]
 
     def update

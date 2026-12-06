@@ -10,5 +10,8 @@
 // サイドバー
 @use "layout/sidebar";
 
+// 共通フォーム
+@use "components/form";
+
 // 認証
 @use "components/auth";

@@ -29,65 +29,6 @@
   text-align: center;
 }
 
-// フォーム共通
-.form {
-  width: 100%;
-}
-
-.form__group {
-  margin-bottom: space("md");
-}
-
-.form__label {
-  display: block;
-  margin-bottom: space("xs");
-  color: color("text-main");
-  @include font-set("sm", 1.5, 0);
-  font-weight: 600;
-}
-
-.form__input {
-  width: 100%;
-  padding: space("sm") space("md");
-  color: color("text-main");
-  background-color: color("bg-base");
-  border: 1px solid color("muted");
-  border-radius: radius("md");
-  @include font-set("sm", 1.5, 0);
-}
-
-.form__input:focus {
-  border-color: color("focus");
-  outline: 2px solid color("focus");
-  outline-offset: 1px;
-}
-
-.form__hint {
-  margin-bottom: space("xs");
-  color: color("text-sub");
-  @include font-set("xs", 1.5, 0);
-}
-
-.form__actions {
-  margin-top: space("lg");
-}
-
-.form__submit {
-  width: 100%;
-  padding: space("md");
-  color: color("bg-base");
-  background-color: color("focus");
-  border: none;
-  border-radius: radius("md");
-  @include font-set("sm", 1.5, 0);
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.form__submit:hover {
-  opacity: 0.9;
-}
-
 // 認証画面のリンク
 .auth-form__links {
   margin-top: space("lg");
@@ -129,27 +70,30 @@
   @include font-set("sm", 1.5, 0);
 }
 
-// フラッシュメッセージ
-.u-flash {
-  margin-bottom: space("md");
-  padding: space("md");
-  color: color("text-main");
+// プロフィール設定
+.auth-profile {
+  width: 100%;
+  max-width: width("modal-sm");
+  margin: 0 auto;
+  padding: space("xl");
   background-color: color("bg-base");
-  border-radius: radius("md");
-  @include font-set("sm", 1.5, 0);
+  border-radius: radius("lg");
 }
 
-.u-flash--notice {
-  border-left: 3px solid color("success");
-}
-
-.u-flash--alert {
-  border-left: 3px solid color("danger");
+.auth-profile__title {
+  margin-bottom: space("lg");
+  color: color("text-main");
+  @include font-set("xl", 1.4, 0);
+  font-weight: 700;
 }
 
 // スマートフォン対応
 @include max-screen("sm") {
   .auth-form {
+    padding: space("lg");
+  }
+
+  .auth-profile {
     padding: space("lg");
   }
 }
