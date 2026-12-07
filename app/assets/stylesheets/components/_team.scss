@@ -1,0 +1,24 @@
+@use "../abstracts" as *;
+
+// チーム作成フォーム
+.team-form {
+  max-width: width("modal-sm");
+  margin: space("2xl") auto;
+  padding: space("xl");
+  background-color: color("bg-base");
+  border: 1px solid color("muted");
+  border-radius: radius("lg");
+}
+
+.team-form__title {
+  margin-bottom: space("md");
+  color: color("text-main");
+  @include font-set("xl", 1.4, 0);
+  font-weight: 700;
+}
+
+.team-form__description {
+  margin-bottom: space("lg");
+  color: color("text-sub");
+  @include font-set("sm", 1.6, 0);
+}

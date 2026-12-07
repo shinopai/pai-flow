@@ -5,6 +5,10 @@ class TeamPolicy < ApplicationPolicy
     user.present?
   end
 
+  def create?
+    user.present?
+  end
+
   def show?
     active_member?
   end

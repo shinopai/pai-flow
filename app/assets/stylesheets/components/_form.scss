@@ -58,3 +58,10 @@
 .form__submit:hover {
   opacity: 0.9;
 }
+
+// フォーム入力エラー
+.form__error {
+  margin-top: space("xs");
+  color: color("danger");
+  @include font-set("xs", 1.5, 0);
+}

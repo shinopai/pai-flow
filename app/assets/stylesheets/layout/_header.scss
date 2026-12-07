@@ -32,13 +32,53 @@
   min-width: 0;
 }
 
+// チーム切り替え
+.header__team-switcher {
+  position: relative;
+}
+
 .header__team-button {
   padding: space("sm");
   color: color("bg-base");
   @include font-set("base", 1.5, 0);
   white-space: nowrap;
+  cursor: pointer;
 }
 
+.header__team-menu-items {
+  position: absolute;
+  top: calc(100% + space("xs"));
+  left: 0;
+  z-index: z("dropdown");
+  display: none;
+  min-width: 12rem;
+  padding: space("xs");
+  background-color: color("bg-base");
+  border: 1px solid color("muted");
+  border-radius: radius("md");
+}
+
+.header__team-switcher:hover .header__team-menu-items,
+.header__team-switcher:focus-within .header__team-menu-items {
+  display: block;
+}
+
+.header__team-create-link {
+  display: block;
+  padding: space("sm") space("md");
+  color: color("text-main");
+  @include font-set("sm", 1.5, 0);
+  text-decoration: none;
+  white-space: nowrap;
+  border-radius: radius("sm");
+}
+
+.header__team-create-link:hover,
+.header__team-create-link:focus-visible {
+  background-color: color("bg-sub");
+}
+
+// プロジェクト作成
 .header__project-create-button {
   align-items: center;
   justify-content: center;
@@ -51,6 +91,7 @@
   white-space: nowrap;
 }
 
+// 検索
 .header__search {
   width: 100%;
   max-width: 52rem;
@@ -76,6 +117,11 @@
   border-color: color("focus");
 }
 
+// ユーザーメニュー
+.header__user-menu {
+  position: relative;
+}
+
 .header__user-button {
   align-items: center;
   justify-content: center;
@@ -84,4 +130,46 @@
   color: color("bg-base");
   font-size: fz("base");
   white-space: nowrap;
+  cursor: pointer;
+}
+
+.header__user-menu-items {
+  position: absolute;
+  top: calc(100% + space("xs"));
+  right: 0;
+  z-index: z("dropdown");
+  display: none;
+  min-width: max-content;
+  padding: space("xs");
+  background-color: color("bg-base");
+  border: 1px solid color("muted");
+  border-radius: radius("md");
+}
+
+.header__user-menu:hover .header__user-menu-items,
+.header__user-menu:focus-within .header__user-menu-items {
+  display: block;
+}
+
+.header__logout-form {
+  margin: 0;
+}
+
+.header__logout-button {
+  display: block;
+  width: 100%;
+  padding: space("sm") space("md");
+  color: color("text-main");
+  background: transparent;
+  border: none;
+  border-radius: radius("sm");
+  @include font-set("sm", 1.5, 0);
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.header__logout-button:hover,
+.header__logout-button:focus-visible {
+  background-color: color("bg-sub");
 }

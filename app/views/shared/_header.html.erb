@@ -1,21 +1,23 @@
 <header class="header">
   <div class="header__inner u-grid">
-
     <%# 左カラム：チーム切り替え・プロジェクト作成 %>
     <div class="header__left u-flex">
       <div class="header__team-switcher">
         <button type="button" class="header__team-button">
           チーム切り替え
         </button>
+        <div class="header__team-menu-items">
+          <%= link_to "チーム作成",
+          new_team_path,
+          class: "header__team-create-link" %>
+        </div>
       </div>
-
       <div class="header__project-create">
         <button type="button" class="header__project-create-button u-flex">
           プロジェクト作成
         </button>
       </div>
     </div>
-
     <%# 中央カラム：検索 %>
     <div class="header__center u-flex">
       <div class="header__search" role="search">
@@ -25,24 +27,22 @@
           placeholder="検索"
           aria-label="チーム内を検索"
         >
+        </div>
       </div>
-    </div>
-
-    <%# 右カラム：ユーザーメニュー %>
-    <div class="header__right u-flex">
-      <div class="header__user-menu">
-        <button type="button" class="header__user-button u-flex">
-          ユーザーメニュー
-        </button>
-
-        <div class="header__user-menu-items">
-          <%= button_to "ログアウト",
-                destroy_user_session_path,
-                method: :delete,
-                class: "header__logout-button" %>
+      <%# 右カラム：ユーザーメニュー %>
+      <div class="header__right u-flex">
+        <div class="header__user-menu">
+          <button type="button" class="header__user-button u-flex">
+            ユーザーメニュー
+          </button>
+          <div class="header__user-menu-items">
+            <%= button_to "ログアウト",
+        destroy_user_session_path,
+        method: :delete,
+        form_class: "header__logout-form",
+        class: "header__logout-button" %>
+          </div>
         </div>
       </div>
     </div>
-
-  </div>
-</header>
+  </header>

@@ -12,29 +12,35 @@ class TeamsController < ApplicationController
     head :ok
   end
 
-  def select
-    authorize @team, :select?
-
-    current_user.update!(last_selected_team: @team)
-
-    redirect_to team_path(@team)
-  end
-
   def show
-    authorize @team, :show?
+  authorize @team, :show?
 
-    @dashboard_data = Teams::DashboardDataService.call(
-      team: @team,
-      user: current_user
-    )
+  @dashboard_data = Teams::DashboardDataService.call(team: @team, user: current_user)
+end
 
-    head :ok
+  def new
+    authorize Team, :new?
+
+    @team = Team.new
   end
 
   def edit
     authorize @team, :edit?
 
     head :ok
+  end
+
+  def create
+    authorize Team, :create?
+
+    @team = Team.new(team_params)
+    create_team
+
+    redirect_to team_path(@team), notice: "チームを作成しました。", status: :see_other
+  rescue ActiveRecord::RecordInvalid
+    @team.errors.add(:base, "チームを作成できませんでした。") if @team.errors.empty?
+
+    render :new, status: :unprocessable_content
   end
 
   def update
@@ -47,6 +53,14 @@ class TeamsController < ApplicationController
     end
   end
 
+  def select
+    authorize @team, :select?
+
+    current_user.update!(last_selected_team: @team)
+
+    redirect_to team_path(@team)
+  end
+
   private
 
   def set_team
@@ -55,5 +69,20 @@ class TeamsController < ApplicationController
 
   def team_params
     params.expect(team: [:name])
+  end
+
+  def create_team
+    Team.transaction do
+      @team.save!
+
+      @team.team_memberships.create!(
+        user: current_user,
+        role: "owner",
+        status: "active",
+        joined_at: Time.current
+      )
+
+      current_user.update!(last_selected_team: @team)
+    end
   end
 end
