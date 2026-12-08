@@ -7,9 +7,25 @@
           チーム切り替え
         </button>
         <div class="header__team-menu-items">
+          <% if @header_team_memberships.present? %>
+            <% @header_team_memberships.each do |membership| %>
+              <%= button_to membership.team.name,
+                  select_team_path(membership.team),
+                  method: :post,
+                  form_class: "header__team-select-form",
+                  class: [
+                    "header__team-select-button",
+                    ("is-current" if membership.team_id == current_user.last_selected_team_id)
+                  ] %>
+            <% end %>
+          <% else %>
+            <p class="header__team-empty">
+              所属チームはありません
+            </p>
+          <% end %>
           <%= link_to "チーム作成",
-          new_team_path,
-          class: "header__team-create-link" %>
+              new_team_path,
+              class: "header__team-create-link" %>
         </div>
       </div>
       <div class="header__project-create">
@@ -37,10 +53,10 @@
           </button>
           <div class="header__user-menu-items">
             <%= button_to "ログアウト",
-        destroy_user_session_path,
-        method: :delete,
-        form_class: "header__logout-form",
-        class: "header__logout-button" %>
+              destroy_user_session_path,
+              method: :delete,
+              form_class: "header__logout-form",
+              class: "header__logout-button" %>
           </div>
         </div>
       </div>
