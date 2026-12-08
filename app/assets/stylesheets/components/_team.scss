@@ -22,3 +22,226 @@
   color: color("text-sub");
   @include font-set("sm", 1.6, 0);
 }
+
+// チームダッシュボード
+.team-dashboard {
+  max-width: width("inner");
+  margin: 0 auto;
+  padding: space("xl") space("md");
+}
+
+.team-dashboard__header {
+  margin-bottom: space("xl");
+}
+
+.team-dashboard__eyebrow {
+  margin-bottom: space("xs");
+  color: color("text-sub");
+  @include font-set("xs", 1.4, 0.08em);
+  font-weight: 700;
+}
+
+.team-dashboard__title {
+  margin-bottom: space("sm");
+  color: color("text-main");
+  @include font-set("2xl", 1.3, 0);
+  font-weight: 700;
+}
+
+.team-dashboard__description {
+  color: color("text-sub");
+  @include font-set("sm", 1.6, 0);
+}
+
+.team-dashboard__content {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: space("lg");
+  align-items: start;
+}
+
+.team-dashboard__card {
+  min-width: 0;
+  padding: space("lg");
+  background-color: color("bg-base");
+  border: 1px solid color("muted");
+  border-radius: radius("lg");
+}
+
+.team-dashboard__card-header {
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: space("md");
+  margin-bottom: space("lg");
+}
+
+.team-dashboard__card-title {
+  margin-bottom: space("xs");
+  color: color("text-main");
+  @include font-set("lg", 1.4, 0);
+  font-weight: 700;
+}
+
+.team-dashboard__card-description {
+  color: color("text-sub");
+  @include font-set("xs", 1.5, 0);
+}
+
+.team-dashboard__more-link {
+  flex-shrink: 0;
+  color: color("focus");
+  @include font-set("sm", 1.5, 0);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.team-dashboard__more-link:hover {
+  text-decoration: underline;
+}
+
+.team-dashboard__task-list,
+.team-dashboard__project-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.team-dashboard__task-item,
+.team-dashboard__project-item {
+  border-top: 1px solid color("muted");
+}
+
+.team-dashboard__task-link {
+  display: block;
+  padding: space("md") 0;
+  color: color("text-main");
+  text-decoration: none;
+}
+
+.team-dashboard__task-link:hover,
+.team-dashboard__project-link:hover {
+  background-color: color("bg-sub");
+}
+
+.team-dashboard__task-main {
+  display: block;
+  min-width: 0;
+}
+
+.team-dashboard__task-name {
+  display: block;
+  margin-bottom: space("xs");
+  @include font-set("sm", 1.5, 0);
+  font-weight: 600;
+}
+
+.team-dashboard__task-parent,
+.team-dashboard__task-project {
+  display: block;
+  color: color("text-sub");
+  @include font-set("xs", 1.5, 0);
+}
+
+.team-dashboard__task-project {
+  margin-top: space("xs");
+}
+
+.team-dashboard__task-due {
+  display: block;
+  margin-top: space("sm");
+  color: color("danger");
+  @include font-set("xs", 1.5, 0);
+  font-weight: 600;
+}
+
+.team-dashboard__project-link {
+  display: block;
+  padding: space("md") 0;
+  color: color("text-main");
+  text-decoration: none;
+}
+
+.team-dashboard__project-heading {
+  justify-content: space-between;
+  align-items: center;
+  gap: space("sm");
+  margin-bottom: space("md");
+}
+
+.team-dashboard__project-name {
+  min-width: 0;
+  @include font-set("sm", 1.5, 0);
+  font-weight: 600;
+}
+
+.team-dashboard__project-status {
+  flex-shrink: 0;
+  padding: space("xs") space("sm");
+  background-color: color("bg-sub");
+  border-radius: radius("full");
+  color: color("text-sub");
+  @include font-set("xs", 1.4, 0);
+}
+
+.team-dashboard__progress {
+  align-items: center;
+  gap: space("sm");
+  margin-bottom: space("sm");
+}
+
+.team-dashboard__progress-track {
+  flex: 1;
+  height: 6px;
+  overflow: hidden;
+  background-color: color("muted");
+  border-radius: radius("full");
+}
+
+.team-dashboard__progress-bar {
+  display: block;
+  height: 100%;
+  background-color: color("success");
+  border-radius: radius("full");
+}
+
+.team-dashboard__progress-value {
+  min-width: 36px;
+  color: color("text-sub");
+  @include font-set("xs", 1.4, 0);
+  text-align: right;
+}
+
+.team-dashboard__project-meta {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: space("xs") space("md");
+  color: color("text-sub");
+  @include font-set("xs", 1.5, 0);
+}
+
+.team-dashboard__empty {
+  padding: space("xl") 0;
+  color: color("text-sub");
+  @include font-set("sm", 1.6, 0);
+  text-align: center;
+}
+
+// レスポンシブ
+@include max-screen("md") {
+  .team-dashboard__content {
+    grid-template-columns: 1fr;
+  }
+}
+
+@include max-screen("sm") {
+  .team-dashboard {
+    padding: space("lg") space("md");
+  }
+
+  .team-dashboard__title {
+    @include font-set("xl", 1.3, 0);
+  }
+
+  .team-dashboard__card {
+    padding: space("md");
+  }
+}
