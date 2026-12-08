@@ -1,6 +1,6 @@
 <% content_for :title, "#{@team.name} | PaiFlow" %>
 <section class="team-dashboard">
-  <header class="team-dashboard__header">
+  <header class="team-dashboard__header u-flex">
     <div class="team-dashboard__heading">
       <p class="team-dashboard__eyebrow">TEAM WORKSPACE</p>
       <h1 class="team-dashboard__title"><%= @team.name %></h1>
@@ -8,6 +8,11 @@
         チームのタスクとプロジェクトの状況を確認できます。
       </p>
     </div>
+    <% if policy(@team).update? %>
+      <%= link_to "チーム設定",
+                  edit_team_path(@team),
+                  class: "team-dashboard__settings-link" %>
+    <% end %>
   </header>
   <div class="team-dashboard__content u-grid">
     <section class="team-dashboard__card team-dashboard__tasks">
@@ -19,8 +24,8 @@
           </p>
         </div>
         <%= link_to "すべて見る",
-            "###",
-            class: "team-dashboard__more-link" %>
+                    "###",
+                    class: "team-dashboard__more-link" %>
       </div>
       <% if @dashboard_data[:tasks].any? %>
         <ul class="team-dashboard__task-list">

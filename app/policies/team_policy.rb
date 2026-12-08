@@ -17,6 +17,10 @@ class TeamPolicy < ApplicationPolicy
     active_member?
   end
 
+  def edit?
+    owner?
+  end
+
   def update?
     owner?
   end

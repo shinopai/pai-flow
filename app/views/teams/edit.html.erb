@@ -1,0 +1,29 @@
+<% content_for :title, "チーム設定 | PaiFlow" %>
+<section class="team-form">
+  <h1 class="team-form__title">チーム設定</h1>
+  <p class="team-form__description">
+    チーム名を変更できます。
+  </p>
+  <%= form_with model: @team,
+                class: "form u-flex-column",
+                html: { novalidate: true } do |f| %>
+    <div class="form__group">
+      <%= f.label :name, "チーム名", class: "form__label" %>
+      <%= f.text_field :name,
+                       class: "form__input",
+                       maxlength: 100,
+                       required: true,
+                       autofocus: true,
+                       placeholder: "チーム名を入力してください" %>
+      <% @team.errors.full_messages_for(:name).each do |message| %>
+        <p class="form__error"><%= message %></p>
+      <% end %>
+    </div>
+    <div class="team-form__actions form__actions u-flex">
+      <%= link_to "キャンセル",
+                  team_path(@team),
+                  class: "team-form__cancel" %>
+      <%= f.submit "変更を保存", class: "form__submit" %>
+    </div>
+  <% end %>
+</section>

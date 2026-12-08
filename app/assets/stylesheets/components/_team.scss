@@ -1,6 +1,6 @@
 @use "../abstracts" as *;
 
-// チーム作成フォーム
+// チーム作成・編集フォーム
 .team-form {
   max-width: width("modal-sm");
   margin: space("2xl") auto;
@@ -23,6 +23,24 @@
   @include font-set("sm", 1.6, 0);
 }
 
+.team-form__actions {
+  gap: space("md");
+  align-items: center;
+}
+
+.team-form__cancel {
+  padding: space("sm") space("md");
+  border: 1px solid color("muted");
+  border-radius: radius("md");
+  color: color("text-sub");
+  @include font-set("sm", 1.5, 0);
+  text-decoration: none;
+}
+
+.team-form__cancel:hover {
+  background-color: color("bg-sub");
+}
+
 // チームダッシュボード
 .team-dashboard {
   max-width: width("inner");
@@ -31,6 +49,9 @@
 }
 
 .team-dashboard__header {
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: space("md");
   margin-bottom: space("xl");
 }
 
@@ -51,6 +72,21 @@
 .team-dashboard__description {
   color: color("text-sub");
   @include font-set("sm", 1.6, 0);
+}
+
+.team-dashboard__settings-link {
+  flex-shrink: 0;
+  padding: space("sm") space("md");
+  border: 1px solid color("muted");
+  border-radius: radius("md");
+  color: color("text-sub");
+  @include font-set("sm", 1.5, 0);
+  text-decoration: none;
+}
+
+.team-dashboard__settings-link:hover {
+  background-color: color("bg-sub");
+  color: color("text-main");
 }
 
 .team-dashboard__content {
@@ -235,6 +271,10 @@
 @include max-screen("sm") {
   .team-dashboard {
     padding: space("lg") space("md");
+  }
+
+  .team-dashboard__header {
+    flex-wrap: wrap;
   }
 
   .team-dashboard__title {
