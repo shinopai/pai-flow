@@ -1,0 +1,55 @@
+<section class="member-management">
+  <header class="member-management__header">
+    <div>
+      <p class="member-management__eyebrow">TEAM SETTINGS</p>
+      <h1 class="member-management__title">退出済みメンバー</h1>
+      <p class="member-management__description">
+        <%= @team.name %> の退出済みメンバーの履歴です。
+      </p>
+    </div>
+    <%= link_to "メンバー管理に戻る",
+                team_members_path(@team),
+                class: "member-management__history-link" %>
+  </header>
+  <section class="member-management__section">
+    <h2 class="member-management__section-title">
+      退出履歴
+      <span class="member-management__count"><%= @memberships.size %>人</span>
+    </h2>
+    <% if @memberships.any? %>
+      <div class="member-management__list">
+        <% @memberships.each do |membership| %>
+          <article class="member-management__item member-management__item--history">
+            <div class="member-management__member-info">
+              <p class="member-management__name">
+                <%= membership.user.name %>
+              </p>
+              <p class="member-management__email">
+                <%= membership.user.email %>
+              </p>
+            </div>
+            <div class="member-management__role">
+              <span class="member-management__role-badge member-management__role-badge--<%= membership.role %>">
+                <%= membership.role.capitalize %>
+              </span>
+            </div>
+            <div class="member-management__history-dates">
+              <p>
+                <span>参加：</span>
+                <%= membership.left_at.strftime("%Y年%-m月%-d日 %H時%M分") %>
+              </p>
+              <p>
+                <span>退出：</span>
+                <%= membership.left_at.strftime("%Y年%-m月%-d日 %H時%M分") %>
+              </p>
+            </div>
+          </article>
+        <% end %>
+      </div>
+    <% else %>
+      <p class="member-management__empty">
+        退出済みメンバーはいません。
+      </p>
+    <% end %>
+  </section>
+</section>

@@ -21,7 +21,7 @@ Rails.application.routes.draw do
         as: :edit_user_registration
 
     patch "/users",
-          to: "users/registrations#update"
+         to: "users/registrations#update"
   end
 
   patch "/users/task_display_preferences",
@@ -35,7 +35,9 @@ Rails.application.routes.draw do
 
     resources :members,
               controller: "memberships",
-              only: %i[index update]
+              only: %i[index update] do
+      get :history, on: :collection
+    end
 
     patch "ownership",
           to: "memberships#transfer_ownership",

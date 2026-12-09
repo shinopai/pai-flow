@@ -74,6 +74,12 @@
   @include font-set("sm", 1.6, 0);
 }
 
+.team-dashboard__actions {
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  gap: space("sm");
+}
+
 .team-dashboard__settings-link {
   flex-shrink: 0;
   padding: space("sm") space("md");
@@ -261,6 +267,216 @@
   text-align: center;
 }
 
+// メンバー管理
+.member-management {
+  max-width: width("inner");
+  margin: 0 auto;
+  padding: space("xl") space("md");
+}
+
+.member-management__header {
+  margin-bottom: space("xl");
+}
+
+.member-management__eyebrow {
+  margin-bottom: space("xs");
+  color: color("text-sub");
+  @include font-set("xs", 1.4, 0.08em);
+  font-weight: 700;
+}
+
+.member-management__title {
+  margin-bottom: space("sm");
+  color: color("text-main");
+  @include font-set("2xl", 1.3, 0);
+  font-weight: 700;
+}
+
+.member-management__description {
+  color: color("text-sub");
+  @include font-set("sm", 1.6, 0);
+}
+
+.member-management__history-link {
+  display: inline-block;
+  margin-top: space("md");
+  color: color("focus");
+  @include font-set("sm", 1.5, 0);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.member-management__history-link:hover {
+  text-decoration: underline;
+}
+
+.member-management__section {
+  margin-bottom: space("2xl");
+  padding: space("lg");
+  background-color: color("bg-base");
+  border: 1px solid color("muted");
+  border-radius: radius("lg");
+}
+
+.member-management__section-title {
+  margin-bottom: space("lg");
+  color: color("text-main");
+  @include font-set("lg", 1.4, 0);
+  font-weight: 700;
+}
+
+.member-management__count {
+  margin-left: space("sm");
+  color: color("text-sub");
+  @include font-set("sm", 1.4, 0);
+  font-weight: 400;
+}
+
+.member-management__list {
+  border-top: 1px solid color("muted");
+}
+
+.member-management__item {
+  padding: space("lg") 0;
+  border-bottom: 1px solid color("muted");
+}
+
+.member-management__member-info {
+  min-width: 0;
+  margin-bottom: space("md");
+}
+
+.member-management__name {
+  margin-bottom: space("xs");
+  color: color("text-main");
+  @include font-set("sm", 1.5, 0);
+  font-weight: 700;
+}
+
+.member-management__self {
+  display: inline-block;
+  margin-left: space("xs");
+  padding: space("xs") space("sm");
+  background-color: color("bg-sub");
+  border-radius: radius("full");
+  color: color("text-sub");
+  @include font-set("xs", 1.3, 0);
+  font-weight: 400;
+}
+
+.member-management__email {
+  color: color("text-sub");
+  @include font-set("xs", 1.5, 0);
+  overflow-wrap: anywhere;
+}
+
+.member-management__role {
+  margin-bottom: space("md");
+}
+
+.member-management__role-badge {
+  display: inline-block;
+  padding: space("xs") space("md");
+  border-radius: radius("full");
+  @include font-set("xs", 1.4, 0);
+  font-weight: 700;
+}
+
+.member-management__role-badge--owner {
+  background-color: color("bg-sub");
+  color: color("text-main");
+}
+
+.member-management__role-badge--member {
+  background-color: color("success");
+  color: color("bg-base");
+}
+
+.member-management__role-badge--guest {
+  background-color: color("bg-sub");
+  color: color("text-sub");
+}
+
+.member-management__role-form {
+  max-width: 240px;
+}
+
+.member-management__role-form .form__input {
+  margin-bottom: space("sm");
+}
+
+.member-management__role-submit {
+  width: 100%;
+  padding: space("sm") space("md");
+  background-color: color("focus");
+  border: none;
+  border-radius: radius("md");
+  color: color("bg-base");
+  @include font-set("sm", 1.5, 0);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.member-management__role-submit:hover {
+  opacity: 0.9;
+}
+
+.member-management__empty {
+  padding: space("xl") 0;
+  color: color("text-sub");
+  @include font-set("sm", 1.6, 0);
+  text-align: center;
+}
+
+.member-management__leave {
+  padding: space("lg");
+  background-color: color("bg-sub");
+  border-radius: radius("lg");
+}
+
+.member-management__leave-title {
+  margin-bottom: space("sm");
+  color: color("text-main");
+  @include font-set("lg", 1.4, 0);
+  font-weight: 700;
+}
+
+.member-management__leave-description,
+.member-management__leave-note {
+  margin-bottom: space("md");
+  color: color("text-sub");
+  @include font-set("sm", 1.6, 0);
+}
+
+.member-management__leave-button {
+  padding: space("sm") space("lg");
+  background-color: color("danger");
+  border: none;
+  border-radius: radius("md");
+  color: color("bg-base");
+  @include font-set("sm", 1.5, 0);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.member-management__leave-button:hover {
+  opacity: 0.9;
+}
+
+.member-management__history-dates {
+  color: color("text-sub");
+  @include font-set("xs", 1.6, 0);
+}
+
+.member-management__history-dates p {
+  margin-top: space("xs");
+}
+
+.member-management__history-dates span {
+  color: color("text-main");
+  font-weight: 600;
+}
+
 // レスポンシブ
 @include max-screen("md") {
   .team-dashboard__content {
@@ -282,6 +498,22 @@
   }
 
   .team-dashboard__card {
+    padding: space("md");
+  }
+
+  .member-management {
+    padding: space("lg") space("md");
+  }
+
+  .member-management__title {
+    @include font-set("xl", 1.3, 0);
+  }
+
+  .member-management__section {
+    padding: space("md");
+  }
+
+  .member-management__leave {
     padding: space("md");
   }
 }

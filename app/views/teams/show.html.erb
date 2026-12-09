@@ -8,11 +8,16 @@
         チームのタスクとプロジェクトの状況を確認できます。
       </p>
     </div>
-    <% if policy(@team).update? %>
-      <%= link_to "チーム設定",
-                  edit_team_path(@team),
+    <div class="team-dashboard__actions u-flex">
+      <%= link_to "メンバー管理",
+                  team_members_path(@team),
                   class: "team-dashboard__settings-link" %>
-    <% end %>
+      <% if policy(@team).update? %>
+        <%= link_to "チーム設定",
+                    edit_team_path(@team),
+                    class: "team-dashboard__settings-link" %>
+      <% end %>
+    </div>
   </header>
   <div class="team-dashboard__content u-grid">
     <section class="team-dashboard__card team-dashboard__tasks">
