@@ -574,3 +574,158 @@
 		padding: space('md');
 	}
 }
+
+.team-invitations {
+  width: 100%;
+  padding: space('xl') space('md');
+}
+
+.team-invitations__header {
+  margin-bottom: space("xl");
+}
+
+.team-invitations__title {
+  @include font-set("xl", 1.3);
+  color: color("text-main");
+  margin-bottom: space("xs");
+}
+
+.team-invitations__description {
+  @include font-set("sm", 1.5);
+  color: color("text-sub");
+}
+
+.team-invitations__form-section,
+.team-invitations__list-section {
+  background-color: color("bg-base");
+  border: 1px solid color("muted");
+  border-radius: radius("lg");
+  padding: space("lg");
+  margin-bottom: space("lg");
+}
+
+.team-invitations__section-title {
+  @include font-set("lg", 1.4);
+  color: color("text-main");
+  margin-bottom: space("md");
+}
+
+.team-invitations__form {
+  max-width: width("small-inner");
+}
+
+.team-invitations__field {
+  margin-bottom: space("md");
+}
+
+.team-invitations__label {
+  display: block;
+  @include font-set("sm", 1.5);
+  color: color("text-main");
+  margin-bottom: space("xs");
+}
+
+.team-invitations__input {
+  width: 100%;
+  padding: space("sm") space("md");
+  border: 1px solid color("muted");
+  border-radius: radius("md");
+  background-color: color("bg-base");
+  color: color("text-main");
+}
+
+.team-invitations__submit,
+.team-invitations__cancel {
+  border: none;
+  border-radius: radius("md");
+  padding: space("sm") space("md");
+  cursor: pointer;
+  @include font-set("sm", 1.4);
+}
+
+.team-invitations__submit {
+  background-color: color("focus");
+  color: color("bg-base");
+}
+
+.team-invitations__table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.team-invitations__table {
+  width: 100%;
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding: space("md");
+    border-bottom: 1px solid color("muted");
+    text-align: left;
+    @include font-set("sm", 1.5);
+  }
+
+  th {
+    color: color("text-sub");
+    white-space: nowrap;
+  }
+}
+
+.team-invitations__email {
+  color: color("text-main");
+  overflow-wrap: anywhere;
+}
+
+.team-invitations__status {
+  display: inline-block;
+  padding: space("xs") space("sm");
+  border-radius: radius("full");
+  @include font-set("xs", 1.4);
+  white-space: nowrap;
+}
+
+.team-invitations__status--pending {
+  background-color: color("bg-sub");
+  color: color("text-sub");
+}
+
+.team-invitations__status--accepted {
+  background-color: color("success");
+  color: color("bg-base");
+}
+
+.team-invitations__status--declined,
+.team-invitations__status--cancelled {
+  background-color: color("muted");
+  color: color("text-sub");
+}
+
+.team-invitations__cancel {
+  background-color: color("danger");
+  color: color("bg-base");
+  white-space: nowrap;
+}
+
+.team-invitations__no-action {
+  color: color("text-sub");
+}
+
+.team-invitations__empty {
+  @include font-set("sm", 1.5);
+  color: color("text-sub");
+  padding: space("md") 0;
+}
+
+@include max-screen("sm") {
+  .team-invitations__form-section,
+  .team-invitations__list-section {
+    padding: space("md");
+  }
+
+  .team-invitations__table {
+    th,
+    td {
+      padding: space("sm");
+    }
+  }
+}

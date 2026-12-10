@@ -11,7 +11,7 @@ class InvitationsController < ApplicationController
   def index
     authorize @team, :update?
 
-    @invitations = @team.invitations
+    @invitations = @team.invitations.order(created_at: :desc)
   end
 
   def create
@@ -23,7 +23,8 @@ class InvitationsController < ApplicationController
       email: invitation_params[:email]
     )
 
-    redirect_to team_path(@team), notice: "招待メールを送信しました。"
+    redirect_to team_invitations_path(@team),
+                notice: "招待メールを送信しました。"
   end
 
   def destroy
@@ -68,7 +69,7 @@ class InvitationsController < ApplicationController
   def record_invalid_redirect_path
     case action_name
     when "create"
-      team_path(@team)
+      team_invitations_path(@team)
     when "destroy"
       team_invitations_path(@team)
     when "accept", "decline"

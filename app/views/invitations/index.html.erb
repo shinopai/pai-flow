@@ -1,30 +1,83 @@
-<h1>チーム招待一覧</h1>
-<% if @invitations.any? %>
-  <table>
-    <thead>
-      <tr>
-        <th>メールアドレス</th>
-        <th>招待ステータス</th>
-        <th>操作</th>
-      </tr>
-    </thead>
-    <tbody>
-      <% @invitations.each do |invitation| %>
-        <tr>
-          <td><%= invitation.email %></td>
-          <td><%= invitation.status %></td>
-          <td>
-            <% if invitation.status == "pending" %>
-              <%= button_to "招待を取り消す",
-                            team_invitation_path(@team, invitation),
-                            method: :delete,
-                            data: { turbo_confirm: "この招待を取り消しますか？" } %>
+<div class="team-invitations">
+  <div class="team-invitations__header">
+    <h1 class="team-invitations__title">招待管理</h1>
+    <p class="team-invitations__description">
+      メンバーへの招待と招待状況を管理できます。
+    </p>
+  </div>
+  <section class="team-invitations__form-section">
+    <h2 class="team-invitations__section-title">メンバーを招待</h2>
+    <%= form_with scope: :invitation,
+                  url: team_invitations_path(@team),
+                  method: :post,
+                  class: "team-invitations__form",
+                  html: { novalidate: true } do |form| %>
+      <div class="team-invitations__field">
+        <%= form.label :email,
+                       "メールアドレス",
+                       class: "team-invitations__label" %>
+        <%= form.email_field :email,
+                             required: true,
+                             maxlength: 255,
+                             placeholder: "example@example.com",
+                             autocomplete: "email",
+                             class: "team-invitations__input" %>
+      </div>
+      <%= form.submit "招待メールを送信",
+                      class: "team-invitations__submit" %>
+    <% end %>
+  </section>
+  <section class="team-invitations__list-section">
+    <h2 class="team-invitations__section-title">招待履歴</h2>
+    <% if @invitations.any? %>
+      <% status_labels = {
+        "pending" => "招待中",
+        "accepted" => "承諾済み",
+        "declined" => "辞退",
+        "cancelled" => "取消済み"
+      } %>
+      <div class="team-invitations__table-wrapper">
+        <table class="team-invitations__table">
+          <thead>
+            <tr>
+              <th>メールアドレス</th>
+              <th>ステータス</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @invitations.each do |invitation| %>
+              <tr>
+                <td class="team-invitations__email">
+                  <%= invitation.email %>
+                </td>
+                <td>
+                  <span class="team-invitations__status team-invitations__status--<%= invitation.status %>">
+                    <%= status_labels.fetch(invitation.status, invitation.status) %>
+                  </span>
+                </td>
+                <td>
+                  <% if invitation.status == "pending" %>
+                    <%= button_to "招待を取り消す",
+                                  team_invitation_path(@team, invitation),
+                                  method: :delete,
+                                  data: {
+                                    turbo_confirm: "この招待を取り消しますか？"
+                                  },
+                                  class: "team-invitations__cancel" %>
+                  <% else %>
+                    <span class="team-invitations__no-action">—</span>
+                  <% end %>
+                </td>
+              </tr>
             <% end %>
-          </td>
-        </tr>
-      <% end %>
-    </tbody>
-  </table>
-<% else %>
-  <p>招待履歴はありません。</p>
-<% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <p class="team-invitations__empty">
+        招待履歴はありません。
+      </p>
+    <% end %>
+  </section>
+</div>
