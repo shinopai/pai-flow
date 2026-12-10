@@ -62,15 +62,57 @@
     </p>
   <% end %>
 </section>
-<section class="member-management__leave">
-  <% current_membership = @memberships.find do |membership|
-           membership.user_id == current_user.id
-         end %>
-  <% if current_membership&.role == "owner" %>
+<% current_membership = @memberships.find do |membership|
+       membership.user_id == current_user.id
+     end %>
+<% if current_membership&.role == "owner" %>
+  <% transferable_memberships = @memberships.select do |membership|
+         membership.role == "member"
+       end %>
+  <section class="member-management__ownership">
+    <h2 class="member-management__ownership-title">Owner権限の移譲</h2>
+    <p class="member-management__ownership-description">
+      Owner権限を別のMemberへ移譲できます。
+      移譲後は、選択したメンバーがOwnerとなり、あなたのロールはMemberに変更されます。
+    </p>
+    <% if transferable_memberships.any? %>
+      <%= form_with url: team_ownership_path(@team),
+                      method: :patch,
+                      scope: :ownership,
+                      class: "member-management__ownership-form",
+                      data: {
+                        turbo_confirm: "Owner権限を移譲しますか？\n選択したMemberが新しいOwnerとなり、あなたのロールはMemberに変更されます。"
+                      } do |form| %>
+        <%= form.label :membership_id,
+                         "移譲先のメンバー",
+                         class: "member-management__ownership-label" %>
+        <%= form.select :membership_id,
+                options_for_select(
+                  transferable_memberships.map { |membership|
+                    [
+                      "#{membership.user.name}（#{membership.user.email}）",
+                      membership.id
+                    ]
+                  }
+                ),
+                { include_blank: "移譲先を選択してください" },
+                class: "form__input" %>
+        <%= form.submit "Owner権限を移譲する",
+                          class: "member-management__ownership-submit" %>
+      <% end %>
+    <% else %>
+      <p class="member-management__ownership-empty">
+        Owner権限を移譲できるMemberがいません。
+      </p>
+    <% end %>
+  </section>
+  <section class="member-management__leave">
     <p class="member-management__leave-note">
       チームから退出する場合は、先に別のメンバーへOwner権限を移譲する必要があります。Owner権限を移譲すると、自分も通常のMemberとしてチームに残ることができます。
     </p>
-  <% elsif current_membership %>
+  </section>
+<% elsif current_membership %>
+  <section class="member-management__leave">
     <h2 class="member-management__leave-title">チームから退出する</h2>
     <p class="member-management__leave-description">
       チームから退出すると、担当しているプロジェクト・タスク・サブタスクの担当者が未設定になります。
@@ -83,6 +125,6 @@
                     data: {
                       turbo_confirm: "このチームから退出しますか？\n担当しているプロジェクト・タスク・サブタスクの担当者設定が解除されます。\nコメント履歴は保持されます。\n再参加する場合は、改めて招待を受ける必要があります。"
                     } %>
-  <% end %>
-</section>
+  </section>
+<% end %>
 </section>
