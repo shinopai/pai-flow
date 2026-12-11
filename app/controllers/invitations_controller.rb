@@ -2,16 +2,27 @@
 
 class InvitationsController < ApplicationController
   before_action :authenticate_user!
-  before_action :set_team, only: %i[index create destroy]
+  before_action :set_team, only: %i[team_index create destroy]
   before_action :set_invitation, only: %i[destroy]
-  before_action :set_response_invitation, only: %i[accept decline]
+  before_action :set_response_invitation, only: %i[show accept decline]
 
   rescue_from ActiveRecord::RecordInvalid, with: :handle_record_invalid
 
   def index
+    @invitations = policy_scope(Invitation)
+      .where(status: "pending")
+      .includes(:team, :invited_by)
+      .order(created_at: :desc)
+  end
+
+  def team_index
     authorize @team, :update?
 
     @invitations = @team.invitations.order(created_at: :desc)
+  end
+
+  def show
+    authorize @invitation
   end
 
   def create
@@ -56,7 +67,8 @@ class InvitationsController < ApplicationController
       user: current_user
     )
 
-    redirect_to teams_path, notice: "チームへの招待を拒否しました。"
+    redirect_to invitations_path,
+                notice: "チームへの招待を辞退しました。"
   end
 
   private
@@ -68,9 +80,7 @@ class InvitationsController < ApplicationController
 
   def record_invalid_redirect_path
     case action_name
-    when "create"
-      team_invitations_path(@team)
-    when "destroy"
+    when "create", "destroy"
       team_invitations_path(@team)
     when "accept", "decline"
       invitation_path(@invitation)

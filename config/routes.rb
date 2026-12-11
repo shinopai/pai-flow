@@ -47,7 +47,16 @@ Rails.application.routes.draw do
              controller: "memberships",
              only: :destroy
 
-    resources :invitations, only: %i[index create destroy]
+    get "invitations",
+        to: "invitations#team_index",
+        as: :invitations
+
+    post "invitations",
+         to: "invitations#create"
+
+    delete "invitations/:id",
+           to: "invitations#destroy",
+           as: :invitation
 
     get "tasks/search",
         to: "tasks#search",
@@ -74,18 +83,13 @@ Rails.application.routes.draw do
     end
   end
 
-  resources :invitations, only: [:show] do
+  resources :invitations, only: %i[index show] do
     member do
       patch :accept
       patch :decline
     end
   end
 
-  # Render dynamic PWA files from app/views/pwa/
-  # get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
-  # get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
-
-  # Defines the root path route ("/")
   root "teams#index"
 end
 

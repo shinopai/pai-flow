@@ -52,6 +52,9 @@
             ユーザーメニュー
           </button>
           <div class="header__user-menu-items">
+            <%= link_to "チームへの招待",
+              invitations_path,
+              class: "header__invitation-link" %>
             <%= button_to "ログアウト",
               destroy_user_session_path,
               method: :delete,

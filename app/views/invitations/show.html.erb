@@ -1,0 +1,66 @@
+<% content_for :title, "招待内容の確認 | Pai Flow" %>
+<div class="invitation-detail">
+  <header class="invitation-detail__header">
+    <h1 class="invitation-detail__title">招待内容の確認</h1>
+    <p class="invitation-detail__description">
+      チームへの招待内容を確認してください。
+    </p>
+  </header>
+  <section class="invitation-detail__section">
+    <dl class="invitation-detail__list">
+      <div class="invitation-detail__item">
+        <dt class="invitation-detail__label">チーム名</dt>
+        <dd class="invitation-detail__value">
+          <%= @invitation.team.name %>
+        </dd>
+      </div>
+      <div class="invitation-detail__item">
+        <dt class="invitation-detail__label">招待者</dt>
+        <dd class="invitation-detail__value">
+          <%= @invitation.invited_by.name %>
+        </dd>
+      </div>
+      <div class="invitation-detail__item">
+        <dt class="invitation-detail__label">招待先メールアドレス</dt>
+        <dd class="invitation-detail__value">
+          <%= @invitation.email %>
+        </dd>
+      </div>
+      <div class="invitation-detail__item">
+        <dt class="invitation-detail__label">招待日</dt>
+        <dd class="invitation-detail__value">
+          <%= @invitation.created_at.strftime("%Y/%m/%d") %>
+        </dd>
+      </div>
+    </dl>
+    <% if @invitation.status == "pending" %>
+      <div class="invitation-detail__actions">
+        <%= button_to "招待を承諾する",
+                      accept_invitation_path(@invitation),
+                      method: :patch,
+                      form_class: "invitation-detail__action-form",
+                      class: "invitation-detail__accept-button" %>
+        <%= button_to "招待を辞退する",
+                      decline_invitation_path(@invitation),
+                      method: :patch,
+                      form_class: "invitation-detail__action-form",
+                      class: "invitation-detail__decline-button" %>
+      </div>
+    <% else %>
+      <p class="invitation-detail__status">
+        この招待はすでに
+        <%= {
+          "accepted" => "承諾済み",
+          "declined" => "辞退済み",
+          "cancelled" => "取り消し済み"
+        }[@invitation.status] %>
+        です。
+      </p>
+    <% end %>
+  </section>
+  <div class="invitation-detail__back">
+    <%= link_to "招待一覧へ戻る",
+                invitations_path,
+                class: "invitation-detail__back-link" %>
+  </div>
+</div>

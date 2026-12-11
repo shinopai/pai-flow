@@ -1,0 +1,250 @@
+@use "../abstracts" as *;
+
+// 招待一覧
+.invitation-list {
+  max-width: width("small-inner");
+  margin: 0 auto;
+  padding: space("xl") space("md");
+}
+
+.invitation-list__header {
+  margin-bottom: space("xl");
+}
+
+.invitation-list__title {
+  margin-bottom: space("sm");
+  color: color("text-main");
+  @include font-set("2xl", 1.3);
+}
+
+.invitation-list__description {
+  color: color("text-sub");
+  @include font-set("sm", 1.6);
+}
+
+.invitation-list__section {
+  padding: space("lg");
+  border: 1px solid color("muted");
+  border-radius: radius("lg");
+  background-color: color("bg-base");
+}
+
+.invitation-list__section-title {
+  display: block;
+  margin-bottom: space("lg");
+  color: color("text-main");
+  @include font-set("lg", 1.5);
+}
+
+.invitation-list__count {
+  margin-left: space("xs");
+  color: color("text-sub");
+  @include font-set("sm", 1.5);
+}
+
+.invitation-list__items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.invitation-list__item {
+  padding: space("lg") 0;
+  border-top: 1px solid color("muted");
+}
+
+.invitation-list__info {
+  margin-bottom: space("md");
+}
+
+.invitation-list__team-name {
+  margin-bottom: space("sm");
+  color: color("text-main");
+  @include font-set("base", 1.5);
+}
+
+.invitation-list__inviter,
+.invitation-list__date {
+  color: color("text-sub");
+  @include font-set("sm", 1.6);
+}
+
+.invitation-list__date {
+  margin-top: space("xs");
+}
+
+.invitation-list__detail-link {
+  display: inline-block;
+  color: color("focus");
+  text-decoration: none;
+  @include font-set("sm", 1.5);
+}
+
+.invitation-list__detail-link:hover {
+  text-decoration: underline;
+}
+
+.invitation-list__detail-link:focus-visible {
+  outline: 2px solid color("focus");
+  outline-offset: 3px;
+}
+
+.invitation-list__empty {
+  padding: space("xl") 0;
+  color: color("text-sub");
+  text-align: center;
+  @include font-set("sm", 1.6);
+}
+
+// 招待詳細
+.invitation-detail {
+  max-width: width("small-inner");
+  margin: 0 auto;
+  padding: space("xl") space("md");
+}
+
+.invitation-detail__header {
+  margin-bottom: space("xl");
+}
+
+.invitation-detail__title {
+  margin-bottom: space("sm");
+  color: color("text-main");
+  @include font-set("2xl", 1.3);
+}
+
+.invitation-detail__description {
+  color: color("text-sub");
+  @include font-set("sm", 1.6);
+}
+
+.invitation-detail__section {
+  padding: space("lg");
+  border: 1px solid color("muted");
+  border-radius: radius("lg");
+  background-color: color("bg-base");
+}
+
+.invitation-detail__list {
+  margin: 0;
+}
+
+.invitation-detail__item {
+  padding: space("md") 0;
+  border-bottom: 1px solid color("muted");
+}
+
+.invitation-detail__item:first-child {
+  padding-top: 0;
+}
+
+.invitation-detail__label {
+  margin-bottom: space("xs");
+  color: color("text-sub");
+  @include font-set("sm", 1.5);
+}
+
+.invitation-detail__value {
+  color: color("text-main");
+  @include font-set("base", 1.5);
+}
+
+.invitation-detail__actions {
+  margin-top: space("xl");
+}
+
+.invitation-detail__action-form {
+  display: inline-block;
+  margin-right: space("sm");
+  margin-bottom: space("sm");
+}
+
+.invitation-detail__accept-button,
+.invitation-detail__decline-button {
+  padding: space("sm") space("lg");
+  border: 0;
+  border-radius: radius("md");
+  cursor: pointer;
+  @include font-set("sm", 1.5);
+}
+
+.invitation-detail__accept-button {
+  color: color("bg-base");
+  background-color: color("focus");
+}
+
+.invitation-detail__accept-button:hover {
+  opacity: 0.85;
+}
+
+.invitation-detail__decline-button {
+  color: color("text-main");
+  background-color: color("bg-sub");
+}
+
+.invitation-detail__decline-button:hover {
+  background-color: color("muted");
+}
+
+.invitation-detail__accept-button:focus-visible,
+.invitation-detail__decline-button:focus-visible {
+  outline: 2px solid color("focus");
+  outline-offset: 3px;
+}
+
+.invitation-detail__status {
+  margin-top: space("lg");
+  padding: space("md");
+  border-radius: radius("md");
+  color: color("text-sub");
+  background-color: color("bg-sub");
+  @include font-set("sm", 1.6);
+}
+
+.invitation-detail__back {
+  margin-top: space("lg");
+}
+
+.invitation-detail__back-link {
+  color: color("focus");
+  text-decoration: none;
+  @include font-set("sm", 1.5);
+}
+
+.invitation-detail__back-link:hover {
+  text-decoration: underline;
+}
+
+.invitation-detail__back-link:focus-visible {
+  outline: 2px solid color("focus");
+  outline-offset: 3px;
+}
+
+// レスポンシブ
+@include max-screen("sm") {
+  .invitation-list {
+    padding: space("lg") space("sm");
+  }
+
+  .invitation-list__section {
+    padding: space("md");
+  }
+
+  .invitation-detail {
+    padding: space("lg") space("sm");
+  }
+
+  .invitation-detail__section {
+    padding: space("md");
+  }
+
+  .invitation-detail__action-form {
+    display: block;
+    margin-right: 0;
+  }
+
+  .invitation-detail__accept-button,
+  .invitation-detail__decline-button {
+    width: 100%;
+  }
+}
