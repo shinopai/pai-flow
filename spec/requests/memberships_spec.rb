@@ -336,7 +336,7 @@ RSpec.describe "Memberships", type: :request do
           end.to change { membership.reload.status }.from("active").to("left")
 
           expect(membership.reload.left_at).to be_present
-          expect(response).to redirect_to(teams_path)
+          expect(response).to redirect_to(new_team_path)
         end
       end
     end

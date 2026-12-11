@@ -24,13 +24,15 @@ class ProjectsController < ApplicationController
     @projects = projects
                 .limit(@per_page)
                 .offset((@current_page - 1) * @per_page)
-
-    head :ok
   rescue Projects::ListService::InvalidDateRange => e
     @search_error = e.message
     @projects = @team.projects.none
+    @total_count = 0
+    @current_page = 1
+    @per_page = Projects::ListService::PER_PAGE
+    @total_pages = 0
 
-    head :unprocessable_content
+    render :index, status: :unprocessable_content
   end
 
   def create

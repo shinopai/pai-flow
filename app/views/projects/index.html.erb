@@ -1,0 +1,99 @@
+<% content_for :title, "プロジェクト一覧 | PaiFlow" %>
+<section class="project-list">
+  <header class="project-list__header">
+    <div class="project-list__heading">
+      <p class="project-list__eyebrow">PROJECTS</p>
+      <h1 class="project-list__title">プロジェクト一覧</h1>
+      <p class="project-list__description">
+        <%= @team.name %> のプロジェクトを確認できます。
+      </p>
+    </div>
+    <div class="project-list__summary">
+      <span class="project-list__count">
+        全 <%= @total_count %> 件
+      </span>
+    </div>
+  </header>
+  <% if @search_error.present? %>
+    <p class="project-list__error">
+      <%= @search_error %>
+    </p>
+  <% end %>
+  <% if @projects.any? %>
+    <div class="project-list__items">
+      <% @projects.each do |project| %>
+        <article class="project-list__item">
+          <div class="project-list__main">
+            <div class="project-list__title-row">
+              <h2 class="project-list__name">
+                <%= link_to project.name,
+                            team_project_path(@team, project),
+                            class: "project-list__name-link" %>
+              </h2>
+              <span class="project-list__status">
+                <%= project.status %>
+              </span>
+            </div>
+            <div class="project-list__progress">
+              <div class="project-list__progress-track">
+                <span
+                  class="project-list__progress-bar"
+                  style="width: <%= project.progress_rate %>%;">
+                </span>
+              </div>
+              <span class="project-list__progress-value">
+                <%= project.progress_rate %>%
+              </span>
+            </div>
+            <div class="project-list__meta">
+              <div class="project-list__meta-item">
+                <span class="project-list__meta-label">担当者</span>
+                <span class="project-list__meta-value">
+                  <%= project.assignee_membership&.user&.name || "未設定" %>
+                </span>
+              </div>
+              <div class="project-list__meta-item">
+                <span class="project-list__meta-label">期限</span>
+                <span class="project-list__meta-value">
+                  <%= project.due_date&.strftime("%Y/%m/%d") || "未設定" %>
+                </span>
+              </div>
+            </div>
+          </div>
+        </article>
+      <% end %>
+    </div>
+    <% if @total_pages > 1 %>
+      <nav class="project-list__pagination" aria-label="ページネーション">
+        <% if @current_page > 1 %>
+          <%= link_to "前へ",
+                      team_projects_path(
+                        @team,
+                        request.query_parameters.merge(page: @current_page - 1)
+                      ),
+                      class: "project-list__page-link" %>
+        <% end %>
+        <span class="project-list__page-info">
+          <%= @current_page %> / <%= @total_pages %> ページ
+        </span>
+        <% if @current_page < @total_pages %>
+          <%= link_to "次へ",
+                      team_projects_path(
+                        @team,
+                        request.query_parameters.merge(page: @current_page + 1)
+                      ),
+                      class: "project-list__page-link" %>
+        <% end %>
+      </nav>
+    <% end %>
+  <% else %>
+    <div class="project-list__empty">
+      <p class="project-list__empty-title">
+        プロジェクトはまだありません。
+      </p>
+      <p class="project-list__empty-description">
+        プロジェクトを作成すると、ここに一覧が表示されます。
+      </p>
+    </div>
+  <% end %>
+</section>

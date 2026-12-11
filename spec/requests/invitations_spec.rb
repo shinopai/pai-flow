@@ -40,7 +40,7 @@ RSpec.describe "Invitations", type: :request do
         expect(invitation.invited_by).to eq(owner)
         expect(invitation.email).to eq(invitee.email)
         expect(invitation.status).to eq("pending")
-        expect(response).to redirect_to(team_path(team))
+        expect(response).to redirect_to(team_invitations_path(team))
         expect(flash[:notice]).to eq("招待メールを送信しました。")
 
         expect(team.team_memberships.exists?(user: invitee)).to be(false)
@@ -55,7 +55,7 @@ RSpec.describe "Invitations", type: :request do
         end.not_to change(Invitation, :count)
 
         expect(ActionMailer::Base.deliveries).to be_empty
-        expect(response).to redirect_to(team_path(team))
+        expect(response).to redirect_to(team_invitations_path(team))
         expect(flash[:alert]).to be_present
       end
 
@@ -70,7 +70,7 @@ RSpec.describe "Invitations", type: :request do
         end.not_to change(Invitation, :count)
 
         expect(ActionMailer::Base.deliveries).to be_empty
-        expect(response).to redirect_to(team_path(team))
+        expect(response).to redirect_to(team_invitations_path(team))
         expect(flash[:alert]).to be_present
       end
     end
@@ -275,8 +275,8 @@ RSpec.describe "Invitations", type: :request do
 
         expect(invitation.reload.responded_at).to be_present
         expect(team.team_memberships.exists?(user: invitee)).to be(false)
-        expect(response).to redirect_to(teams_path)
-        expect(flash[:notice]).to eq("チームへの招待を拒否しました。")
+        expect(response).to redirect_to(invitations_path)
+        expect(flash[:notice]).to eq("チームへの招待を辞退しました。")
       end
     end
 
