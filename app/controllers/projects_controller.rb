@@ -3,7 +3,7 @@
 class ProjectsController < ApplicationController
   before_action :authenticate_user!
   before_action :set_team
-  before_action :set_project, only: %i[edit update archive restore destroy]
+  before_action :set_project, only: %i[show edit update archive restore destroy]
 
   rescue_from ActiveRecord::RecordInvalid, with: :handle_record_invalid
 
@@ -56,6 +56,14 @@ class ProjectsController < ApplicationController
 
   def show
     authorize @team, :show?
+
+    @tasks = @project.tasks
+                     .where(parent_task_id: nil)
+                     .includes(
+                       { assignee_membership: :user },
+                       { subtasks: { assignee_membership: :user } }
+                     )
+                     .order(:position, :id)
   end
 
   def edit

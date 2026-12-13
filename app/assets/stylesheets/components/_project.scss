@@ -249,6 +249,248 @@
   @include font-set("sm", 1.6, 0);
 }
 
+// プロジェクト詳細
+.project-detail {
+  width: 100%;
+  max-width: width("inner");
+  margin: 0 auto;
+  padding: space("xl") space("md");
+}
+
+.project-detail__header {
+  margin-bottom: space("xl");
+}
+
+.project-detail__heading {
+  min-width: 0;
+}
+
+.project-detail__back-link {
+  display: inline-block;
+  margin-bottom: space("md");
+  color: color("focus");
+  @include font-set("sm", 1.5, 0);
+  text-decoration: none;
+}
+
+.project-detail__back-link:hover,
+.project-detail__back-link:focus-visible {
+  text-decoration: underline;
+}
+
+.project-detail__title {
+  margin-bottom: space("sm");
+  color: color("text-main");
+  @include font-set("2xl", 1.3, 0);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.project-detail__archive-label {
+  display: inline-block;
+  padding: space("xs") space("sm");
+  color: color("text-sub");
+  background-color: color("bg-sub");
+  border-radius: radius("full");
+  @include font-set("xs", 1.5, 0);
+  font-weight: 600;
+}
+
+.project-detail__actions {
+  flex-wrap: wrap;
+  gap: space("sm");
+}
+
+.project-detail__edit-button,
+.project-detail__restore-button,
+.project-detail__delete-button {
+  display: inline-block;
+  padding: space("sm") space("md");
+  border: rem(1) solid color("focus");
+  border-radius: radius("md");
+  @include font-set("sm", 1.5, 0);
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.project-detail__edit-button {
+  color: color("focus");
+  background-color: color("bg-base");
+}
+
+.project-detail__edit-button:hover,
+.project-detail__edit-button:focus-visible {
+  background-color: color("bg-sub");
+}
+
+.project-detail__restore-button {
+  color: color("bg-base");
+  background-color: color("focus");
+}
+
+.project-detail__restore-button:hover,
+.project-detail__restore-button:focus-visible {
+  opacity: 0.85;
+}
+
+.project-detail__delete-button {
+  color: color("danger");
+  background-color: color("bg-base");
+  border-color: color("danger");
+}
+
+.project-detail__delete-button:hover,
+.project-detail__delete-button:focus-visible {
+  background-color: color("bg-sub");
+}
+
+.project-detail__section {
+  margin-bottom: space("xl");
+  padding: space("lg");
+  background-color: color("bg-base");
+  border: rem(1) solid color("muted");
+  border-radius: radius("lg");
+}
+
+.project-detail__section-title {
+  margin-bottom: space("lg");
+  color: color("text-main");
+  @include font-set("lg", 1.5, 0);
+  font-weight: 700;
+}
+
+.project-detail__list {
+  width: 100%;
+}
+
+.project-detail__item {
+  padding: space("md") 0;
+  border-bottom: rem(1) solid color("muted");
+}
+
+.project-detail__item:last-child {
+  border-bottom: 0;
+}
+
+.project-detail__label {
+  margin-bottom: space("xs");
+  color: color("text-sub");
+  @include font-set("xs", 1.5, 0);
+  font-weight: 600;
+}
+
+.project-detail__value {
+  color: color("text-main");
+  @include font-set("sm", 1.6, 0);
+  overflow-wrap: anywhere;
+}
+
+.project-detail__value p {
+  margin-bottom: space("xs");
+}
+
+.project-detail__progress {
+  align-items: center;
+  gap: space("md");
+}
+
+.project-detail__progress-track {
+  width: 100%;
+  max-width: rem(400);
+  height: rem(10);
+  overflow: hidden;
+  background-color: color("muted");
+  border-radius: radius("full");
+}
+
+.project-detail__progress-bar {
+  height: 100%;
+  background-color: color("success");
+  border-radius: radius("full");
+  transition: width 0.2s ease;
+}
+
+.project-detail__section-heading {
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: space("lg");
+}
+
+.project-detail__section-heading .project-detail__section-title {
+  margin-bottom: 0;
+}
+
+.project-detail__task-count {
+  color: color("text-sub");
+  @include font-set("sm", 1.5, 0);
+}
+
+.project-detail__task-list {
+  gap: space("md");
+}
+
+.project-detail__task-item {
+  padding: space("md");
+  background-color: color("bg-sub");
+  border-radius: radius("md");
+}
+
+.project-detail__task-main {
+  align-items: center;
+  justify-content: space-between;
+  gap: space("md");
+}
+
+.project-detail__task-title {
+  color: color("text-main");
+  @include font-set("sm", 1.5, 0);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.project-detail__task-status {
+  flex-shrink: 0;
+  color: color("text-sub");
+  @include font-set("xs", 1.5, 0);
+}
+
+.project-detail__subtasks {
+  gap: space("sm");
+  margin-top: space("md");
+  margin-left: space("lg");
+  padding-left: space("md");
+  border-left: rem(2) solid color("muted");
+}
+
+.project-detail__subtask-item {
+  align-items: center;
+  justify-content: space-between;
+  gap: space("md");
+}
+
+.project-detail__subtask-title {
+  color: color("text-sub");
+  @include font-set("sm", 1.5, 0);
+  overflow-wrap: anywhere;
+}
+
+.project-detail__subtask-status {
+  flex-shrink: 0;
+  color: color("text-sub");
+  @include font-set("xs", 1.5, 0);
+}
+
+.project-detail__empty {
+  padding: space("xl") space("md");
+  color: color("text-sub");
+  background-color: color("bg-sub");
+  border-radius: radius("md");
+  @include font-set("sm", 1.6, 0);
+  text-align: center;
+}
+
 @include max-screen("sm") {
   .project-list {
     padding: space("lg") space("md");
@@ -273,5 +515,31 @@
 
   .project-list__page-link {
     margin: space("xs");
+  }
+
+  .project-detail {
+    padding: space("lg") space("md");
+  }
+
+  .project-detail__header {
+    flex-direction: column;
+    gap: space("md");
+  }
+
+  .project-detail__title {
+    @include font-set("xl", 1.3, 0);
+  }
+
+  .project-detail__section {
+    padding: space("md");
+  }
+
+  .project-detail__task-main,
+  .project-detail__subtask-item {
+    align-items: flex-start;
+  }
+
+  .project-detail__subtasks {
+    margin-left: space("sm");
   }
 }
