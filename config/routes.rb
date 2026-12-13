@@ -62,7 +62,8 @@ Rails.application.routes.draw do
         to: "tasks#search",
         as: :search_tasks
 
-    resources :projects, only: %i[index create show update destroy] do
+    resources :projects,
+              only: %i[index new create show edit update destroy] do
       patch "tasks/reorder",
             to: "tasks#reorder",
             as: :reorder_tasks

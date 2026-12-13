@@ -1,0 +1,73 @@
+<% content_for :title, "プロジェクト編集 | PaiFlow" %>
+<section class="project-form">
+  <h1 class="project-form__title">プロジェクトを編集</h1>
+  <p class="project-form__description">
+    プロジェクトの情報を変更できます。
+  </p>
+  <%= form_with model: [@team, @project],
+                class: "form u-flex-column",
+                html: { novalidate: true } do |f| %>
+    <div class="form__group">
+      <%= f.label :name, "プロジェクト名", class: "form__label" %>
+      <%= f.text_field :name,
+                       class: "form__input",
+                       autofocus: true,
+                       placeholder: "プロジェクト名を入力してください" %>
+      <% @project.errors.full_messages_for(:name).each do |message| %>
+        <p class="form__error"><%= message %></p>
+      <% end %>
+    </div>
+    <div class="form__group">
+      <%= f.label :description, "説明（任意）", class: "form__label" %>
+      <%= f.text_area :description,
+                      class: "form__input",
+                      placeholder: "プロジェクトの説明を入力してください" %>
+      <% @project.errors.full_messages_for(:description).each do |message| %>
+        <p class="form__error"><%= message %></p>
+      <% end %>
+    </div>
+    <div class="form__group">
+      <%= f.label :due_date, "期限（任意）", class: "form__label" %>
+      <%= f.date_field :due_date, class: "form__input" %>
+      <% @project.errors.full_messages_for(:due_date).each do |message| %>
+        <p class="form__error"><%= message %></p>
+      <% end %>
+    </div>
+    <div class="form__group">
+      <%= f.label :status, "ステータス", class: "form__label" %>
+      <%= f.select :status,
+                   options_for_select(
+                     %w[順調 リスクあり 要対応 保留中 完了],
+                     @project.status
+                   ),
+                   {},
+                   class: "form__input" %>
+      <% @project.errors.full_messages_for(:status).each do |message| %>
+        <p class="form__error"><%= message %></p>
+      <% end %>
+    </div>
+    <div class="form__group">
+      <%= f.label :assignee_membership_id,
+                  "担当者",
+                  class: "form__label" %>
+      <%= f.select :assignee_membership_id,
+                   options_from_collection_for_select(
+                     @assignee_memberships,
+                     :id,
+                     ->(membership) { membership.user.name },
+                     @project.assignee_membership_id
+                   ),
+                   { include_blank: "未設定" },
+                   class: "form__input" %>
+      <% @project.errors.full_messages_for(:assignee_membership).each do |message| %>
+        <p class="form__error"><%= message %></p>
+      <% end %>
+    </div>
+    <% @project.errors.full_messages_for(:base).each do |message| %>
+      <p class="form__error"><%= message %></p>
+    <% end %>
+    <div class="form__actions">
+      <%= f.submit "変更を保存", class: "form__submit" %>
+    </div>
+  <% end %>
+</section>

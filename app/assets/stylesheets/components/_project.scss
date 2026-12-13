@@ -102,6 +102,25 @@
   font-weight: 600;
 }
 
+.project-list__edit-link {
+  display: inline-block;
+  margin-left: space("sm");
+  padding: space("xs") space("sm");
+  color: color("focus");
+  background-color: color("bg-base");
+  border: rem(1) solid color("focus");
+  border-radius: radius("md");
+  @include font-set("xs", 1.5, 0);
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.2s ease;
+}
+
+.project-list__edit-link:hover,
+.project-list__edit-link:focus-visible {
+  background-color: color("bg-sub");
+}
+
 .project-list__progress {
   width: 100%;
   margin-bottom: space("md");
@@ -205,6 +224,29 @@
   margin: 0 space("sm");
   color: color("text-sub");
   @include font-set("sm", 1.5, 0);
+}
+
+// プロジェクト作成・編集フォーム
+.project-form {
+  max-width: width("modal-sm");
+  margin: space("2xl") auto;
+  padding: space("xl");
+  background-color: color("bg-base");
+  border: 1px solid color("muted");
+  border-radius: radius("lg");
+}
+
+.project-form__title {
+  margin-bottom: space("md");
+  color: color("text-main");
+  @include font-set("xl", 1.4, 0);
+  font-weight: 700;
+}
+
+.project-form__description {
+  margin-bottom: space("lg");
+  color: color("text-sub");
+  @include font-set("sm", 1.6, 0);
 }
 
 @include max-screen("sm") {

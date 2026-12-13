@@ -33,6 +33,11 @@
               <span class="project-list__status">
                 <%= project.status %>
               </span>
+              <% if policy(project).update? %>
+                <%= link_to "編集",
+                            edit_team_project_path(@team, project),
+                            class: "project-list__edit-link" %>
+              <% end %>
             </div>
             <div class="project-list__progress">
               <div class="project-list__progress-track">

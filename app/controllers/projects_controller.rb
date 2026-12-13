@@ -3,7 +3,7 @@
 class ProjectsController < ApplicationController
   before_action :authenticate_user!
   before_action :set_team
-  before_action :set_project, only: %i[update archive restore destroy]
+  before_action :set_project, only: %i[edit update archive restore destroy]
 
   rescue_from ActiveRecord::RecordInvalid, with: :handle_record_invalid
 
@@ -35,6 +35,11 @@ class ProjectsController < ApplicationController
     render :index, status: :unprocessable_content
   end
 
+  def new
+    @project = @team.projects.build
+    authorize @project, :create?
+  end
+
   def create
     project = @team.projects.build
     authorize project, :create?
@@ -47,6 +52,15 @@ class ProjectsController < ApplicationController
 
     redirect_to team_project_path(@team, @project),
                 notice: "プロジェクトを作成しました。"
+  end
+
+  def show
+    authorize @team, :show?
+  end
+
+  def edit
+    authorize @project, :update?
+    set_assignee_memberships
   end
 
   def update
@@ -91,14 +105,14 @@ class ProjectsController < ApplicationController
   private
 
   def handle_record_invalid(exception)
-    redirect_path = if action_name == "create"
-                      team_path(@team)
-                    else
-                      team_project_path(@team, @project)
-                    end
+    @project = exception.record
 
-    redirect_to redirect_path,
-                alert: exception.record.errors.full_messages.to_sentence
+    if action_name == "create"
+      render :new, status: :unprocessable_content
+    else
+      set_assignee_memberships
+      render :edit, status: :unprocessable_content
+    end
   end
 
   def set_team
@@ -107,6 +121,14 @@ class ProjectsController < ApplicationController
 
   def set_project
     @project = @team.projects.find(params.expect(:id))
+  end
+
+  def set_assignee_memberships
+    @assignee_memberships = @team.team_memberships
+                                 .active
+                                 .where(role: %w[owner member])
+                                 .includes(:user)
+                                 .order(:id)
   end
 
   def project_params

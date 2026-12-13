@@ -28,11 +28,13 @@
               class: "header__team-create-link" %>
         </div>
       </div>
-      <div class="header__project-create">
-        <button type="button" class="header__project-create-button u-flex">
-          プロジェクト作成
-        </button>
-      </div>
+      <% if current_team_membership&.role.in?(%w[owner member]) %>
+        <div class="header__project-create">
+          <%= link_to "プロジェクト作成",
+              new_team_project_path(current_team_membership.team),
+              class: "header__project-create-button u-flex" %>
+        </div>
+      <% end %>
     </div>
     <%# 中央カラム：検索 %>
     <div class="header__center u-flex">
@@ -52,6 +54,14 @@
             ユーザーメニュー
           </button>
           <div class="header__user-menu-items">
+            <div class="header__user-info">
+              <p class="header__user-name">
+                <%= current_user.name %>
+              </p>
+              <p class="header__user-email">
+                <%= current_user.email %>
+              </p>
+            </div>
             <%= link_to "チームへの招待",
               invitations_path,
               class: "header__invitation-link" %>
