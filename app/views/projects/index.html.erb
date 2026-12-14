@@ -19,6 +19,76 @@
       <%= @search_error %>
     </p>
   <% end %>
+  <%= form_tag team_projects_path(@team),
+               method: :get,
+               class: "project-list__search" do %>
+    <div class="project-list__search-field">
+      <%= label_tag :keyword, "キーワード",
+                    class: "project-list__search-label" %>
+      <%= text_field_tag :keyword,
+                         @search_conditions[:keyword],
+                         class: "project-list__search-input",
+                         placeholder: "プロジェクト名で検索" %>
+    </div>
+    <div class="project-list__search-field">
+      <%= label_tag :status, "ステータス",
+                    class: "project-list__search-label" %>
+      <%= select_tag :status,
+                     options_for_select(
+                       Projects::ListService::PROJECT_STATUSES.map { |status| [status, status] },
+                       @search_conditions[:status]
+                     ),
+                     include_blank: "すべて",
+                     class: "project-list__search-select" %>
+    </div>
+    <div class="project-list__search-field">
+      <%= label_tag :assignee_id, "担当者",
+                    class: "project-list__search-label" %>
+      <%= select_tag :assignee_id,
+                     options_for_select(
+                       @assignee_memberships.map { |membership| [membership.user.name, membership.id] } +
+                         [["未設定", "unassigned"]],
+                       @search_conditions[:assignee_id]
+                     ),
+                     include_blank: "すべて",
+                     class: "project-list__search-select" %>
+    </div>
+    <div class="project-list__search-field">
+      <%= label_tag :due_date_from, "期限（開始日）",
+                    class: "project-list__search-label" %>
+      <%= date_field_tag :due_date_from,
+                         @search_conditions[:due_date_from],
+                         class: "project-list__search-input" %>
+    </div>
+    <div class="project-list__search-field">
+      <%= label_tag :due_date_to, "期限（終了日）",
+                    class: "project-list__search-label" %>
+      <%= date_field_tag :due_date_to,
+                         @search_conditions[:due_date_to],
+                         class: "project-list__search-input" %>
+    </div>
+    <div class="project-list__search-field">
+      <%= label_tag :sort, "並び替え",
+                    class: "project-list__search-label" %>
+      <%= select_tag :sort,
+                     options_for_select(
+                       [
+                         ["更新日（新しい順）", "updated_at"],
+                         ["期限（近い順）", "due_date"],
+                         ["名前（昇順）", "name"]
+                       ],
+                       @search_conditions[:sort].presence || "updated_at"
+                     ),
+                     class: "project-list__search-select" %>
+    </div>
+    <div class="project-list__search-actions">
+      <%= submit_tag "検索",
+                     class: "project-list__search-button" %>
+      <%= link_to "条件をリセット",
+                  team_projects_path(@team),
+                  class: "project-list__reset-link" %>
+    </div>
+  <% end %>
   <% if @projects.any? %>
     <div class="project-list__items">
       <% @projects.each do |project| %>

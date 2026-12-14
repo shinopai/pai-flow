@@ -11,6 +11,8 @@ class ProjectsController < ApplicationController
     authorize @team, :show?
 
     @search_conditions = project_search_params
+    set_search_assignee_memberships
+
     projects = Projects::ListService.call(
       team: @team,
       filters: @search_conditions
@@ -132,6 +134,14 @@ class ProjectsController < ApplicationController
   end
 
   def set_assignee_memberships
+    @assignee_memberships = @team.team_memberships
+                                 .active
+                                 .where(role: %w[owner member])
+                                 .includes(:user)
+                                 .order(:id)
+  end
+
+  def set_search_assignee_memberships
     @assignee_memberships = @team.team_memberships
                                  .active
                                  .where(role: %w[owner member])

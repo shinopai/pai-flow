@@ -54,6 +54,90 @@
   @include font-set("sm", 1.6, 0);
 }
 
+// 検索・絞り込みフォーム
+.project-list__search {
+  display: block;
+  margin-bottom: space("xl");
+  padding: space("lg");
+  background-color: color("bg-base");
+  border: rem(1) solid color("muted");
+  border-radius: radius("lg");
+}
+
+.project-list__search-field {
+  display: inline-block;
+  width: calc(33.333% - #{space("md")});
+  margin-right: space("md");
+  margin-bottom: space("md");
+  vertical-align: top;
+}
+
+.project-list__search-label {
+  display: block;
+  margin-bottom: space("xs");
+  color: color("text-sub");
+  @include font-set("xs", 1.5, 0);
+  font-weight: 600;
+}
+
+.project-list__search-input,
+.project-list__search-select {
+  width: 100%;
+  min-height: rem(42);
+  padding: space("sm") space("md");
+  color: color("text-main");
+  background-color: color("bg-base");
+  border: rem(1) solid color("muted");
+  border-radius: radius("md");
+  @include font-set("sm", 1.5, 0);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.project-list__search-input:focus,
+.project-list__search-select:focus {
+  border-color: color("focus");
+  outline: none;
+  box-shadow: 0 0 0 rem(2) color("bg-sub");
+}
+
+.project-list__search-actions {
+  align-items: center;
+  gap: space("md");
+  margin-top: space("sm");
+}
+
+.project-list__search-button {
+  display: inline-block;
+  min-height: rem(42);
+  padding: space("sm") space("xl");
+  color: color("bg-base");
+  background-color: color("focus");
+  border: rem(1) solid color("focus");
+  border-radius: radius("md");
+  @include font-set("sm", 1.5, 0);
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+
+.project-list__search-button:hover,
+.project-list__search-button:focus-visible {
+  opacity: 0.85;
+}
+
+.project-list__reset-link {
+  color: color("text-sub");
+  @include font-set("sm", 1.5, 0);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.project-list__reset-link:hover,
+.project-list__reset-link:focus-visible {
+  color: color("focus");
+  text-decoration: underline;
+}
+
 .project-list__items {
   width: 100%;
 }
@@ -502,6 +586,28 @@
 
   .project-list__item {
     padding: space("md");
+  }
+
+  .project-list__search {
+    padding: space("md");
+  }
+
+  .project-list__search-field {
+    width: 100%;
+    margin-right: 0;
+  }
+
+  .project-list__search-actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .project-list__search-button {
+    width: 100%;
+  }
+
+  .project-list__reset-link {
+    text-align: center;
   }
 
   .project-list__meta-item {
