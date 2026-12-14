@@ -18,6 +18,17 @@
                     edit_team_project_path(@team, @project),
                     class: "project-detail__edit-button" %>
       <% end %>
+      <% if @project.archived_at.nil? && policy(@project).archive? %>
+        <%= button_to "アーカイブ",
+                      archive_team_project_path(@team, @project),
+                      method: :patch,
+                      class: "project-detail__edit-button",
+                      form: {
+                        data: {
+                          turbo_confirm: "このプロジェクトをアーカイブしますか？アーカイブ後は通常のプロジェクト一覧から非表示になり、編集できなくなります。アーカイブ済み一覧から復元できます。"
+                        }
+                      } %>
+      <% end %>
       <% if @project.archived_at.present? %>
         <% if policy(@project).restore? %>
           <%= button_to "復元",
@@ -67,7 +78,8 @@
             <div class="project-detail__progress-track">
               <div
                 class="project-detail__progress-bar"
-                style="width: <%= @project.progress_rate %>%;">
+                style="width: <%= @project.progress_rate %>%;"
+              >
               </div>
             </div>
             <span><%= @project.progress_rate %>%</span>

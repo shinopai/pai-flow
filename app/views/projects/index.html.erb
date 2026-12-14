@@ -12,6 +12,10 @@
       <span class="project-list__count">
         全 <%= @total_count %> 件
       </span>
+      <%= link_to "アーカイブ済みプロジェクト",
+                  team_archived_projects_path(@team),
+                  class: "project-list__archive-link
+" %>
     </div>
   </header>
   <% if @search_error.present? %>

@@ -62,6 +62,10 @@ Rails.application.routes.draw do
         to: "tasks#search",
         as: :search_tasks
 
+    get "archived_projects",
+        to: "projects#archived",
+        as: :archived_projects
+
     resources :projects,
               only: %i[index new create show edit update destroy] do
       patch "tasks/reorder",

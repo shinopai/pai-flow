@@ -1,0 +1,104 @@
+<% content_for :title, "アーカイブ済みプロジェクト | PaiFlow" %>
+<section class="project-list">
+  <header class="project-list__header">
+    <div class="project-list__heading">
+      <p class="project-list__eyebrow">ARCHIVED PROJECTS</p>
+      <h1 class="project-list__title">アーカイブ済みプロジェクト</h1>
+      <p class="project-list__description">
+        <%= @team.name %> のアーカイブ済みプロジェクトを確認できます。
+      </p>
+    </div>
+    <div class="project-list__summary">
+      <span class="project-list__count">
+        全 <%= @total_count %> 件
+      </span>
+      <%= link_to "通常のプロジェクト一覧",
+                  team_projects_path(@team),
+                  class: "project-list__archive-link
+" %>
+    </div>
+  </header>
+  <% if @archived_projects.any? %>
+    <div class="project-list__items">
+      <% @archived_projects.each do |project| %>
+        <article class="project-list__item">
+          <div class="project-list__main">
+            <div class="project-list__title-row">
+              <h2 class="project-list__name">
+                <%= link_to project.name,
+                            team_project_path(@team, project),
+                            class: "project-list__name-link" %>
+              </h2>
+              <span class="project-list__status">
+                <%= project.status %>
+              </span>
+            </div>
+            <div class="project-list__progress">
+              <div class="project-list__progress-track">
+                <span
+                  class="project-list__progress-bar"
+                  style="width: <%= project.progress_rate %>%;">
+                </span>
+              </div>
+              <span class="project-list__progress-value">
+                <%= project.progress_rate %>%
+              </span>
+            </div>
+            <div class="project-list__meta">
+              <div class="project-list__meta-item">
+                <span class="project-list__meta-label">担当者</span>
+                <span class="project-list__meta-value">
+                  <%= project.assignee_membership&.user&.name || "未設定" %>
+                </span>
+              </div>
+              <div class="project-list__meta-item">
+                <span class="project-list__meta-label">期限</span>
+                <span class="project-list__meta-value">
+                  <%= project.due_date&.strftime("%Y/%m/%d") || "未設定" %>
+                </span>
+              </div>
+              <div class="project-list__meta-item">
+                <span class="project-list__meta-label">アーカイブ日</span>
+                <span class="project-list__meta-value">
+                  <%= project.archived_at.strftime("%Y/%m/%d") %>
+                </span>
+              </div>
+            </div>
+          </div>
+        </article>
+      <% end %>
+    </div>
+    <% if @total_pages > 1 %>
+      <nav class="project-list__pagination" aria-label="ページネーション">
+        <% if @current_page > 1 %>
+          <%= link_to "前へ",
+                      team_archived_projects_path(
+                        @team,
+                        page: @current_page - 1
+                      ),
+                      class: "project-list__page-link" %>
+        <% end %>
+        <span class="project-list__page-info">
+          <%= @current_page %> / <%= @total_pages %> ページ
+        </span>
+        <% if @current_page < @total_pages %>
+          <%= link_to "次へ",
+                      team_archived_projects_path(
+                        @team,
+                        page: @current_page + 1
+                      ),
+                      class: "project-list__page-link" %>
+        <% end %>
+      </nav>
+    <% end %>
+  <% else %>
+    <div class="project-list__empty">
+      <p class="project-list__empty-title">
+        アーカイブ済みのプロジェクトはありません。
+      </p>
+      <p class="project-list__empty-description">
+        プロジェクトをアーカイブすると、ここに一覧が表示されます。
+      </p>
+    </div>
+  <% end %>
+</section>

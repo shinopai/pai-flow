@@ -44,6 +44,22 @@
   font-weight: 600;
 }
 
+.project-list__archive-link {
+  display: inline-block;
+  flex-shrink: 0;
+  padding: space("sm") space("md");
+  border: 1px solid color("muted");
+  border-radius: radius("md");
+  color: color("text-sub");
+  @include font-set("sm", 1.5, 0);
+  text-decoration: none;
+}
+
+.project-list__archive-link:hover {
+  background-color: color("bg-sub");
+  color: color("text-main");
+}
+
 .project-list__error {
   margin-bottom: space("md");
   padding: space("md");
@@ -383,6 +399,7 @@
 .project-detail__actions {
   flex-wrap: wrap;
   gap: space("sm");
+  margin-top: space("sm");
 }
 
 .project-detail__edit-button,

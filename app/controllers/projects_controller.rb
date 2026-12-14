@@ -37,6 +37,21 @@ class ProjectsController < ApplicationController
     render :index, status: :unprocessable_content
   end
 
+  def archived
+    authorize @team, :show?
+
+    projects = Projects::ArchivedListService.call(team: @team)
+
+    @total_count = projects.count
+    @current_page = normalized_page
+    @per_page = Projects::ListService::PER_PAGE
+    @total_pages = (@total_count.to_f / @per_page).ceil
+
+    @archived_projects = projects
+                         .limit(@per_page)
+                         .offset((@current_page - 1) * @per_page)
+  end
+
   def new
     @project = @team.projects.build
     authorize @project, :create?
