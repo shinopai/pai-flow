@@ -146,6 +146,7 @@
   @include font-set("sm", 1.5, 0);
   text-decoration: none;
   transition: color 0.2s ease;
+  margin-left: space("sm");
 }
 
 .project-list__reset-link:hover,
@@ -521,6 +522,13 @@
 
 .project-detail__section-heading .project-detail__section-title {
   margin-bottom: 0;
+}
+
+.project-detail__task-heading {
+  align-items: baseline;
+  justify-content: flex-start;
+  gap: space("sm");
+  flex-shrink: 0;
 }
 
 .project-detail__task-count {

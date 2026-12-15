@@ -102,10 +102,15 @@
   </section>
   <section class="project-detail__section">
     <div class="project-detail__section-heading u-flex">
-      <h2 class="project-detail__section-title">タスク</h2>
-      <span class="project-detail__task-count">
-        <%= @tasks.size %>件
-      </span>
+      <div class="project-detail__task-heading u-flex">
+        <h2 class="project-detail__section-title">タスク</h2>
+        <span class="project-detail__task-count">
+          <%= @tasks.size %>件
+        </span>
+      </div>
+      <%= link_to "タスク一覧を見る",
+                  team_project_tasks_path(@team, @project),
+                  class: "project-detail__edit-button" %>
     </div>
     <% if @tasks.any? %>
       <div class="project-detail__task-list u-flex-column">

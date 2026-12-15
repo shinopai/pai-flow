@@ -12,6 +12,16 @@ class TasksController < ApplicationController
 
   rescue_from ActiveRecord::RecordInvalid, with: :handle_record_invalid
 
+  def index
+    authorize @team, :show?
+
+    @sort_by = current_user.last_selected_task_sort.presence || "manual"
+    @tasks = Tasks::ListService.call(
+      project: @project,
+      sort_by: @sort_by
+    )
+  end
+
   def create
     task = @project.tasks.build
     authorize task, :create?
