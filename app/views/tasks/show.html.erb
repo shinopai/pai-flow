@@ -1,0 +1,331 @@
+<% content_for :title, "#{@task.title} | PaiFlow" %>
+<div class="task-detail">
+  <header class="task-detail__header">
+    <div>
+      <% if @parent_task.present? %>
+        <%= link_to "親タスクに戻る",
+                    team_project_task_path(@team, @project, @parent_task),
+                    class: "task-detail__back-link" %>
+      <% else %>
+        <%= link_to "プロジェクト詳細に戻る",
+                    team_project_path(@team, @project),
+                    class: "task-detail__back-link" %>
+      <% end %>
+      <h1 class="task-detail__title"><%= @task.title %></h1>
+      <p class="task-detail__project-name">
+        <%= @project.name %>
+      </p>
+    </div>
+    <div class="task-detail__header-actions u-flex">
+      <%= link_to "タスク一覧",
+                  team_project_tasks_path(@team, @project),
+                  class: "task-detail__back-link" %>
+    </div>
+  </header>
+  <section class="task-detail__section">
+    <h2 class="task-detail__section-title">タスク情報</h2>
+    <dl class="task-detail__info">
+      <div>
+        <dt>説明</dt>
+        <dd><%= simple_format(@task.description.presence || "未設定") %></dd>
+      </div>
+      <div>
+        <dt>ステータス</dt>
+        <dd>
+          <%= {
+            "not_started" => "未着手",
+            "in_progress" => "進行中",
+            "completed" => "完了"
+          }.fetch(@task.status) %>
+        </dd>
+      </div>
+      <div>
+        <dt>優先度</dt>
+        <dd>
+          <%= {
+            "high" => "高",
+            "medium" => "中",
+            "low" => "低"
+          }.fetch(@task.priority) %>
+        </dd>
+      </div>
+      <div>
+        <dt>担当者</dt>
+        <dd>
+          <%= @task.assignee_membership&.user&.name || "未設定" %>
+        </dd>
+      </div>
+      <div>
+        <dt>期限</dt>
+        <dd>
+          <%= @task.due_date ? l(@task.due_date, format: :default) : "未設定" %>
+          <% if @task.overdue? %>
+            <span class="is-overdue">（期限超過）</span>
+          <% end %>
+        </dd>
+      </div>
+    </dl>
+    <% if policy(@task).update? %>
+      <div class="task-detail__edit">
+        <h3 class="task-detail__subheading">タスクを編集</h3>
+        <%= form_with model: [@team, @project, @task],
+                      class: "form u-flex-column",
+                      html: { novalidate: true } do |f| %>
+          <% @task.errors.full_messages.each do |message| %>
+            <p class="form__error"><%= message %></p>
+          <% end %>
+          <div class="form__group">
+            <%= f.label :title, "タスク名", class: "form__label" %>
+            <%= f.text_field :title,
+                             class: "form__input",
+                             maxlength: 100 %>
+          </div>
+          <div class="form__group">
+            <%= f.label :description, "説明", class: "form__label" %>
+            <%= f.text_area :description,
+                            class: "form__input",
+                            rows: 5,
+                            maxlength: 500 %>
+          </div>
+          <div class="form__group">
+            <%= f.label :due_date, "期限", class: "form__label" %>
+            <%= f.date_field :due_date, class: "form__input" %>
+          </div>
+          <div class="form__group">
+            <%= f.label :priority, "優先度", class: "form__label" %>
+            <%= f.select :priority,
+                         [["高", "high"], ["中", "medium"], ["低", "low"]],
+                         {},
+                         class: "form__input" %>
+          </div>
+          <div class="form__group">
+            <%= f.label :status, "ステータス", class: "form__label" %>
+            <%= f.select :status,
+                         [
+                           ["未着手", "not_started"],
+                           ["進行中", "in_progress"],
+                           ["完了", "completed"]
+                         ],
+                         {},
+                         class: "form__input" %>
+          </div>
+          <div class="form__group">
+            <%= f.label :assignee_membership_id,
+                        "担当者",
+                        class: "form__label" %>
+            <%= f.collection_select :assignee_membership_id,
+                                    @assignee_memberships,
+                                    :id,
+                                    ->(membership) { membership.user.name },
+                                    { include_blank: "未設定" },
+                                    class: "form__input" %>
+          </div>
+          <div class="form__actions">
+            <%= f.submit "タスクを更新", class: "form__submit" %>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+  </section>
+  <% unless @task.parent_task_id.present? %>
+    <section class="task-detail__section">
+      <h2 class="task-detail__section-title">
+        サブタスク（<%= @task.subtasks.size %>件）
+      </h2>
+      <% if @task.subtasks.any? %>
+        <div class="task-detail__subtasks u-flex-column">
+          <% @task.subtasks.each do |subtask| %>
+            <article class="task-detail__subtask">
+              <h3 class="task-detail__subheading">
+                <%= subtask.title %>
+              </h3>
+              <dl class="task-detail__info">
+                <div>
+                  <dt>説明</dt>
+                  <dd><%= simple_format(subtask.description.presence || "未設定") %></dd>
+                </div>
+                <div>
+                  <dt>ステータス</dt>
+                  <dd>
+                    <%= {
+                      "not_started" => "未着手",
+                      "in_progress" => "進行中",
+                      "completed" => "完了"
+                    }.fetch(subtask.status) %>
+                  </dd>
+                </div>
+                <div>
+                  <dt>優先度</dt>
+                  <dd>
+                    <%= {
+                      "high" => "高",
+                      "medium" => "中",
+                      "low" => "低"
+                    }.fetch(subtask.priority) %>
+                  </dd>
+                </div>
+                <div>
+                  <dt>担当者</dt>
+                  <dd>
+                    <%= subtask.assignee_membership&.user&.name || "未設定" %>
+                  </dd>
+                </div>
+                <div>
+                  <dt>期限</dt>
+                  <dd>
+                    <%= subtask.due_date ? l(subtask.due_date, format: :default) : "未設定" %>
+                    <% if subtask.overdue? %>
+                      <span class="is-overdue">（期限超過）</span>
+                    <% end %>
+                  </dd>
+                </div>
+              </dl>
+              <% if policy(subtask).update? %>
+                <div class="task-detail__edit">
+                  <h4 class="task-detail__subheading">サブタスクを編集</h4>
+                  <%= form_with model: [@team, @project, subtask],
+                                class: "form u-flex-column",
+                                html: { novalidate: true } do |f| %>
+                    <% subtask.errors.full_messages.each do |message| %>
+                      <p class="form__error"><%= message %></p>
+                    <% end %>
+                    <div class="form__group">
+                      <%= f.label :title, "サブタスク名", class: "form__label" %>
+                      <%= f.text_field :title,
+                                       class: "form__input",
+                                       maxlength: 100 %>
+                    </div>
+                    <div class="form__group">
+                      <%= f.label :description, "説明", class: "form__label" %>
+                      <%= f.text_area :description,
+                                      class: "form__input",
+                                      rows: 4,
+                                      maxlength: 500 %>
+                    </div>
+                    <div class="form__group">
+                      <%= f.label :due_date, "期限", class: "form__label" %>
+                      <%= f.date_field :due_date, class: "form__input" %>
+                    </div>
+                    <div class="form__group">
+                      <%= f.label :priority, "優先度", class: "form__label" %>
+                      <%= f.select :priority,
+                                   [["高", "high"], ["中", "medium"], ["低", "low"]],
+                                   {},
+                                   class: "form__input" %>
+                    </div>
+                    <div class="form__group">
+                      <%= f.label :status, "ステータス", class: "form__label" %>
+                      <%= f.select :status,
+                                   [
+                                     ["未着手", "not_started"],
+                                     ["進行中", "in_progress"],
+                                     ["完了", "completed"]
+                                   ],
+                                   {},
+                                   class: "form__input" %>
+                    </div>
+                    <div class="form__group">
+                      <%= f.label :assignee_membership_id,
+                                  "担当者",
+                                  class: "form__label" %>
+                      <%= f.collection_select :assignee_membership_id,
+                                              @assignee_memberships,
+                                              :id,
+                                              ->(membership) { membership.user.name },
+                                              { include_blank: "未設定" },
+                                              class: "form__input" %>
+                    </div>
+                    <div class="form__actions">
+                      <%= f.submit "サブタスクを更新",
+                                   class: "form__submit" %>
+                    </div>
+                  <% end %>
+                </div>
+              <% end %>
+              <% if policy(subtask).destroy? %>
+                <%= button_to "サブタスクを削除",
+                              team_project_task_path(@team, @project, subtask),
+                              method: :delete,
+                              class: "task-detail__delete-button",
+                              form: {
+                                data: {
+                                  turbo_confirm: "このサブタスクを削除しますか？この操作は取り消せません。"
+                                }
+                              } %>
+              <% end %>
+            </article>
+          <% end %>
+        </div>
+      <% else %>
+        <p class="task-detail__empty">
+          サブタスクはまだ登録されていません。
+        </p>
+      <% end %>
+      <% if policy(@task).create? %>
+        <div class="task-detail__create-subtask">
+          <h3 class="task-detail__subheading">サブタスクを作成</h3>
+          <%= form_with model: Task.new,
+                        url: subtasks_team_project_task_path(
+                          @team,
+                          @project,
+                          @task
+                        ),
+                        scope: :task,
+                        class: "form u-flex-column",
+                        html: { novalidate: true } do |f| %>
+            <div class="form__group">
+              <%= f.label :title, "サブタスク名", class: "form__label" %>
+              <%= f.text_field :title,
+                               class: "form__input",
+                               maxlength: 100 %>
+            </div>
+            <div class="form__group">
+              <%= f.label :description, "説明", class: "form__label" %>
+              <%= f.text_area :description,
+                              class: "form__input",
+                              rows: 4,
+                              maxlength: 500 %>
+            </div>
+            <div class="form__group">
+              <%= f.label :due_date, "期限", class: "form__label" %>
+              <%= f.date_field :due_date, class: "form__input" %>
+            </div>
+            <div class="form__group">
+              <%= f.label :priority, "優先度", class: "form__label" %>
+              <%= f.select :priority,
+                           [["高", "high"], ["中", "medium"], ["低", "low"]],
+                           { selected: "medium" },
+                           class: "form__input" %>
+            </div>
+            <div class="form__group">
+              <%= f.label :status, "ステータス", class: "form__label" %>
+              <%= f.select :status,
+                           [
+                             ["未着手", "not_started"],
+                             ["進行中", "in_progress"],
+                             ["完了", "completed"]
+                           ],
+                           { selected: "not_started" },
+                           class: "form__input" %>
+            </div>
+            <div class="form__group">
+              <%= f.label :assignee_membership_id,
+                          "担当者",
+                          class: "form__label" %>
+              <%= f.collection_select :assignee_membership_id,
+                                      @assignee_memberships,
+                                      :id,
+                                      ->(membership) { membership.user.name },
+                                      { include_blank: "未設定" },
+                                      class: "form__input" %>
+            </div>
+            <div class="form__actions">
+              <%= f.submit "サブタスクを作成",
+                           class: "form__submit" %>
+            </div>
+          <% end %>
+        </div>
+      <% end %>
+    </section>
+  <% end %>
+</div>

@@ -123,7 +123,9 @@ RSpec.describe "Task destruction", type: :request do
         expect(Comment.exists?(sibling_comment.id)).to be true
         expect(Comment.exists?(subtask_comment.id)).to be false
 
-        expect(response).to redirect_to(team_project_path(team, project))
+        expect(response).to redirect_to(
+          team_project_task_path(team, project, task)
+        )
         expect(flash[:notice]).to eq("サブタスクを削除しました。")
       end
     end

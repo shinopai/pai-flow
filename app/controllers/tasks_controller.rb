@@ -7,7 +7,7 @@ class TasksController < ApplicationController
   before_action :set_team
   # rubocop:disable-next Rails/LexicallyScopedActionFilter
   before_action :set_project, except: :search
-  before_action :set_task, only: %i[update destroy]
+  before_action :set_task, only: %i[show update destroy]
   before_action :set_parent_task, only: :create_subtask
 
   rescue_from ActiveRecord::RecordInvalid, with: :handle_record_invalid
@@ -20,6 +20,14 @@ class TasksController < ApplicationController
       project: @project,
       sort_by: @sort_by
     )
+  end
+
+  def show
+    authorize @team, :show?
+
+    @parent_task = @task.parent_task
+
+    set_assignee_memberships if policy(@task).update?
   end
 
   def new
@@ -57,37 +65,51 @@ class TasksController < ApplicationController
       attributes: task_params
     )
 
-    redirect_to team_project_path(@team, @project),
-                notice: "サブタスクを作成しました。"
+    redirect_to team_project_task_path(
+      @team,
+      @project,
+      @parent_task
+    ), notice: "サブタスクを作成しました。"
   end
 
   def update
     authorize @task, :update?
+
+    is_subtask = @task.parent_task_id.present?
+    parent_task = @task.parent_task
 
     Tasks::UpdateService.call(
       task: @task,
       attributes: task_params
     )
 
-    redirect_to team_project_path(@team, @project),
-                notice: "タスクを更新しました。"
+    target_task = parent_task || @task
+    notice = is_subtask ? "サブタスクを更新しました。" : "タスクを更新しました。"
+
+    redirect_to team_project_task_path(
+      @team,
+      @project,
+      target_task
+    ), notice: notice
   end
 
   def destroy
     authorize @task, :destroy?
 
-    is_subtask = @task.parent_task_id.present?
+    parent_task = @task.parent_task
 
     Tasks::DestroyService.call(task: @task)
 
-    notice = if is_subtask
-               "サブタスクを削除しました。"
-             else
-               "タスクを削除しました。"
-             end
-
-    redirect_to team_project_path(@team, @project),
-                notice: notice
+    if parent_task
+      redirect_to team_project_task_path(
+        @team,
+        @project,
+        parent_task
+      ), notice: "サブタスクを削除しました。"
+    else
+      redirect_to team_project_path(@team, @project),
+                  notice: "タスクを削除しました。"
+    end
   end
 
   def reorder
@@ -113,6 +135,11 @@ class TasksController < ApplicationController
       @task = exception.record
       set_assignee_memberships
       render :new, status: :unprocessable_content
+    elsif action_name == "update"
+      @task = exception.record
+      @parent_task = @task.parent_task
+      set_assignee_memberships
+      render :show, status: :unprocessable_content
     else
       redirect_to team_project_path(@team, @project),
                   alert: exception.record.errors.full_messages.to_sentence
@@ -128,7 +155,14 @@ class TasksController < ApplicationController
   end
 
   def set_task
-    @task = @project.tasks.find(params.expect(:id))
+    @task = @project.tasks
+                    .includes(
+                      :parent_task,
+                      { assignee_membership: :user },
+                      { parent_task: { assignee_membership: :user } },
+                      { subtasks: { assignee_membership: :user } }
+                    )
+                    .find(params.expect(:id))
   end
 
   def set_parent_task

@@ -72,7 +72,7 @@ Rails.application.routes.draw do
             to: "tasks#reorder",
             as: :reorder_tasks
 
-      resources :tasks, only: %i[index new create update destroy] do
+      resources :tasks, only: %i[index new create show update destroy] do
         post "subtasks",
              to: "tasks#create_subtask",
              on: :member,

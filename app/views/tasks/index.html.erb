@@ -23,9 +23,9 @@
       <% @tasks.each do |task| %>
         <li class="task-list__item">
           <div class="task-list__main">
-            <span class="task-list__name">
-              <%= task.title %>
-            </span>
+            <%= link_to task.title,
+                        team_project_task_path(@team, @project, task),
+                        class: "task-list__name" %>
             <span class="task-list__status">
               <%= {
                 "not_started" => "未着手",
@@ -58,9 +58,9 @@
               <% task.subtasks.each do |subtask| %>
                 <li class="task-list__subtask">
                   <div class="task-list__main">
-                    <span class="task-list__name">
-                      <%= subtask.title %>
-                    </span>
+                    <%= link_to subtask.title,
+                                team_project_task_path(@team, @project, subtask),
+                                class: "task-list__name" %>
                     <span class="task-list__status">
                       <%= {
                         "not_started" => "未着手",

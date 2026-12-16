@@ -124,9 +124,9 @@
         <% @tasks.each do |task| %>
           <div class="project-detail__task-item">
             <div class="project-detail__task-main u-flex">
-              <span class="project-detail__task-title">
-                <%= task.title %>
-              </span>
+              <%= link_to task.title,
+                          team_project_task_path(@team, @project, task),
+                          class: "project-detail__task-title" %>
               <span class="project-detail__task-status">
                 <%= {
                   "not_started" => "未着手",
@@ -139,9 +139,9 @@
               <div class="project-detail__subtasks u-flex-column">
                 <% task.subtasks.each do |subtask| %>
                   <div class="project-detail__subtask-item u-flex">
-                    <span class="project-detail__subtask-title">
-                      <%= subtask.title %>
-                    </span>
+                    <%= link_to subtask.title,
+                                team_project_task_path(@team, @project, subtask),
+                                class: "project-detail__subtask-title" %>
                     <span class="project-detail__subtask-status">
                       <%= {
                         "not_started" => "未着手",

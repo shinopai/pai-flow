@@ -170,7 +170,6 @@ RSpec.describe "Tasks", type: :request do
         end.not_to change(Task, :count)
 
         expect(response).to have_http_status(:unprocessable_content)
-
       end
 
       it "タイトルが未送信の場合は作成せずエラーを返す" do
@@ -179,7 +178,6 @@ RSpec.describe "Tasks", type: :request do
         end.not_to change(Task, :count)
 
         expect(response).to have_http_status(:unprocessable_content)
-
       end
     end
 
@@ -274,7 +272,9 @@ RSpec.describe "Tasks", type: :request do
           status: "in_progress",
           position: 1
         )
-        expect(response).to redirect_to(team_project_path(team, project))
+        expect(response).to redirect_to(
+          team_project_task_path(team, project, parent_task)
+        )
         expect(flash[:notice]).to eq("サブタスクを作成しました。")
       end
     end
@@ -304,7 +304,9 @@ RSpec.describe "Tasks", type: :request do
         expect(subtask.title).to eq("Memberによるサブタスク")
         expect(subtask.priority).to eq("medium")
         expect(subtask.status).to eq("not_started")
-        expect(response).to redirect_to(team_project_path(team, project))
+        expect(response).to redirect_to(
+          team_project_task_path(team, project, parent_task)
+        )
         expect(flash[:notice]).to eq("サブタスクを作成しました。")
       end
     end
@@ -513,7 +515,9 @@ RSpec.describe "Tasks", type: :request do
           priority: "high",
           status: "in_progress"
         )
-        expect(response).to redirect_to(team_project_path(team, project))
+        expect(response).to redirect_to(
+          team_project_task_path(team, project, task)
+        )
         expect(flash[:notice]).to eq("タスクを更新しました。")
       end
 
@@ -526,7 +530,9 @@ RSpec.describe "Tasks", type: :request do
         )
 
         expect(task.reload.status).to eq("in_progress")
-        expect(response).to redirect_to(team_project_path(team, project))
+        expect(response).to redirect_to(
+          team_project_task_path(team, project, task)
+        )
         expect(flash[:notice]).to eq("タスクを更新しました。")
       end
     end
@@ -547,7 +553,9 @@ RSpec.describe "Tasks", type: :request do
         )
 
         expect(task.reload.title).to eq("Memberによる更新")
-        expect(response).to redirect_to(team_project_path(team, project))
+        expect(response).to redirect_to(
+          team_project_task_path(team, project, task)
+        )
         expect(flash[:notice]).to eq("タスクを更新しました。")
       end
     end
@@ -597,10 +605,7 @@ RSpec.describe "Tasks", type: :request do
           { title: "" }
         )
 
-        expect(response).to redirect_to(
-          team_project_path(team, project)
-        )
-        expect(flash[:alert]).to be_present
+        expect(response).to have_http_status(:unprocessable_content)
         expect(task.reload.title).to eq(original_title)
       end
     end
@@ -679,7 +684,9 @@ RSpec.describe "Tasks", type: :request do
         )
 
         expect(task.reload.assignee_membership).to eq(membership)
-        expect(response).to redirect_to(team_project_path(team, project))
+        expect(response).to redirect_to(
+          team_project_task_path(team, project, task)
+        )
       end
 
       it "通常タスクの担当者を解除できる" do
@@ -696,7 +703,9 @@ RSpec.describe "Tasks", type: :request do
         )
 
         expect(task.reload.assignee_membership).to be_nil
-        expect(response).to redirect_to(team_project_path(team, project))
+        expect(response).to redirect_to(
+          team_project_task_path(team, project, task)
+        )
       end
     end
 
@@ -728,7 +737,9 @@ RSpec.describe "Tasks", type: :request do
 
         expect(subtask.reload.title).to eq("更新後のサブタスク")
         expect(subtask.parent_task).to eq(parent_task)
-        expect(response).to redirect_to(team_project_path(team, project))
+        expect(response).to redirect_to(
+          team_project_task_path(team, project, parent_task)
+        )
       end
 
       it "サブタスクに担当者を設定できる" do
@@ -745,7 +756,9 @@ RSpec.describe "Tasks", type: :request do
         )
 
         expect(subtask.reload.assignee_membership).to eq(membership)
-        expect(response).to redirect_to(team_project_path(team, project))
+        expect(response).to redirect_to(
+          team_project_task_path(team, project, parent_task)
+        )
       end
 
       it "サブタスクの担当者を解除できる" do
@@ -763,7 +776,9 @@ RSpec.describe "Tasks", type: :request do
         )
 
         expect(subtask.reload.assignee_membership).to be_nil
-        expect(response).to redirect_to(team_project_path(team, project))
+        expect(response).to redirect_to(
+          team_project_task_path(team, project, parent_task)
+        )
       end
 
       it "サブタスクの期限を変更できる" do
@@ -776,8 +791,10 @@ RSpec.describe "Tasks", type: :request do
         )
 
         expect(subtask.reload.due_date).to eq(due_date)
-        expect(response).to redirect_to(team_project_path(team, project))
-        expect(flash[:notice]).to eq("タスクを更新しました。")
+        expect(response).to redirect_to(
+          team_project_task_path(team, project, parent_task)
+        )
+        expect(flash[:notice]).to eq("サブタスクを更新しました。")
       end
 
       it "サブタスクのステータスを変更できる" do
@@ -788,8 +805,10 @@ RSpec.describe "Tasks", type: :request do
         )
 
         expect(subtask.reload.status).to eq("in_progress")
-        expect(response).to redirect_to(team_project_path(team, project))
-        expect(flash[:notice]).to eq("タスクを更新しました。")
+        expect(response).to redirect_to(
+          team_project_task_path(team, project, parent_task)
+        )
+        expect(flash[:notice]).to eq("サブタスクを更新しました。")
       end
     end
   end

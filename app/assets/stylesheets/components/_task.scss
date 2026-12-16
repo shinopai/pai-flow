@@ -192,6 +192,169 @@
   text-decoration: underline;
 }
 
+// タスク詳細
+.task-detail {
+  width: 100%;
+  max-width: width("inner");
+  margin: 0 auto;
+  padding: space("xl") space("md");
+}
+
+.task-detail__header {
+  margin-bottom: space("xl");
+}
+
+.task-detail__title {
+  margin-top: space("md");
+  color: color("text-main");
+  @include font-set("2xl", 1.3, 0);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.task-detail__project-name {
+  margin-top: space("sm");
+  color: color("text-sub");
+  @include font-set("sm", 1.5, 0);
+}
+
+.task-detail__header-actions {
+  gap: space("lg");
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: space("md");
+}
+
+.task-detail__back-link {
+  display: inline-block;
+  color: color("focus");
+  @include font-set("sm", 1.5, 0);
+  text-decoration: none;
+}
+
+.task-detail__back-link:hover,
+.task-detail__back-link:focus-visible {
+  text-decoration: underline;
+}
+
+.task-detail__section {
+  margin-bottom: space("xl");
+  padding: space("xl");
+  background-color: color("bg-base");
+  border: rem(1) solid color("muted");
+  border-radius: radius("lg");
+}
+
+.task-detail__section-title {
+  margin-bottom: space("lg");
+  color: color("text-main");
+  @include font-set("lg", 1.4, 0);
+  font-weight: 700;
+}
+
+.task-detail__info {
+  margin-bottom: space("lg");
+}
+
+.task-detail__info>div {
+  display: grid;
+  grid-template-columns: minmax(100px, 160px) 1fr;
+  gap: space("md");
+  padding: space("md") 0;
+  border-bottom: rem(1) solid color("muted");
+}
+
+.task-detail__info dt {
+  color: color("text-sub");
+  @include font-set("sm", 1.5, 0);
+  font-weight: 600;
+}
+
+.task-detail__info dd {
+  min-width: 0;
+  color: color("text-main");
+  @include font-set("sm", 1.6, 0);
+  overflow-wrap: anywhere;
+}
+
+.task-detail__info dd .is-overdue {
+  color: color("danger");
+  font-weight: 700;
+}
+
+.task-detail__edit,
+.task-detail__create-subtask {
+  margin-top: space("xl");
+  padding-top: space("xl");
+  border-top: rem(1) solid color("muted");
+}
+
+.task-detail__subheading {
+  margin-bottom: space("md");
+  color: color("text-main");
+  @include font-set("base", 1.5, 0);
+  font-weight: 700;
+}
+
+.task-detail__subtasks {
+  gap: space("md");
+}
+
+.task-detail__subtask {
+  padding: space("lg");
+  background-color: color("bg-sub");
+  border: rem(1) solid color("muted");
+  border-radius: radius("md");
+}
+
+.task-detail__subtask .task-detail__info {
+  margin-bottom: 0;
+}
+
+.task-detail__subtask .task-detail__edit {
+  margin-top: space("lg");
+  padding-top: space("lg");
+}
+
+.task-detail__empty {
+  padding: space("xl");
+  color: color("text-sub");
+  background-color: color("bg-sub");
+  border-radius: radius("md");
+  @include font-set("sm", 1.6, 0);
+  text-align: center;
+}
+
+// タスク・サブタスク削除ボタン
+.task-detail__delete-button {
+  display: block;
+  width: 100%;
+  margin-top: space("md");
+  padding: space("md");
+  color: color("bg-base");
+  background-color: color("danger");
+  border-radius: radius("md");
+  @include font-set("sm", 1.5, 0);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.task-detail__delete-button:hover {
+  background-color: color("bg-base");
+  color: color("danger");
+}
+
+.task-detail__delete-button:focus-visible {
+  outline: 2px solid color("danger");
+  outline-offset: 2px;
+}
+
+.task-detail__delete-button:focus-visible {
+  outline: 2px solid color("danger");
+  outline-offset: 2px;
+}
+
 @include max-screen("sm") {
   .task-list {
     padding: space("lg") space("md");
@@ -226,5 +389,26 @@
 
   .task-form__title {
     @include font-set("xl", 1.3, 0);
+  }
+
+  .task-detail {
+    padding: space("lg") space("md");
+  }
+
+  .task-detail__title {
+    @include font-set("xl", 1.3, 0);
+  }
+
+  .task-detail__section {
+    padding: space("lg");
+  }
+
+  .task-detail__info>div {
+    grid-template-columns: 1fr;
+    gap: space("xs");
+  }
+
+  .task-detail__subtask {
+    padding: space("md");
   }
 }
