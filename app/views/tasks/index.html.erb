@@ -7,9 +7,16 @@
         <%= @project.name %>
       </p>
     </div>
-    <%= link_to "プロジェクト詳細に戻る",
-                team_project_path(@team, @project),
-                class: "task-list__back-link" %>
+    <div class="task-list__header-actions u-flex">
+      <% if policy(@project).update? %>
+        <%= link_to "タスクを作成",
+                    new_team_project_task_path(@team, @project),
+                    class: "task-list__create-link" %>
+      <% end %>
+      <%= link_to "プロジェクト詳細に戻る",
+                  team_project_path(@team, @project),
+                  class: "task-list__back-link" %>
+    </div>
   </header>
   <% if @tasks.any? %>
     <ol class="task-list__items">

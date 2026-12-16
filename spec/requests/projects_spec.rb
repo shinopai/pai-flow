@@ -221,8 +221,8 @@ RSpec.describe "Projects", type: :request do
                }
         end.not_to change(Project, :count)
 
-        expect(response).to redirect_to(team_path(team))
-        expect(flash[:alert]).to be_present
+        expect(response).to have_http_status(:unprocessable_content)
+
       end
 
       it "プロジェクト名が未送信の場合は作成せず、エラーを返す" do
@@ -237,8 +237,8 @@ RSpec.describe "Projects", type: :request do
                }
         end.not_to change(Project, :count)
 
-        expect(response).to redirect_to(team_path(team))
-        expect(flash[:alert]).to be_present
+        expect(response).to have_http_status(:unprocessable_content)
+
       end
     end
 
@@ -414,8 +414,8 @@ RSpec.describe "Projects", type: :request do
                 }
               }
 
-        expect(response).to redirect_to(team_project_path(team, project))
-        expect(flash[:alert]).to be_present
+        expect(response).to have_http_status(:unprocessable_content)
+
         expect(project.reload.name).to eq("変更前のプロジェクト")
         expect(project.assignee_membership).to eq(owner_membership)
       end
@@ -432,8 +432,8 @@ RSpec.describe "Projects", type: :request do
                 }
               }
 
-        expect(response).to redirect_to(team_project_path(team, project))
-        expect(flash[:alert]).to be_present
+        expect(response).to have_http_status(:unprocessable_content)
+
         expect(project.reload.name).to eq("変更前のプロジェクト")
       end
     end

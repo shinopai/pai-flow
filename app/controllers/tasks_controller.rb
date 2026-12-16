@@ -22,6 +22,16 @@ class TasksController < ApplicationController
     )
   end
 
+  def new
+    @task = @project.tasks.build(
+      priority: "medium",
+      status: "not_started"
+    )
+
+    authorize @task, :create?
+    set_assignee_memberships
+  end
+
   def create
     task = @project.tasks.build
     authorize task, :create?
@@ -99,6 +109,10 @@ class TasksController < ApplicationController
       render json: {
         errors: exception.record.errors.full_messages
       }, status: :unprocessable_content
+    elsif action_name == "create"
+      @task = exception.record
+      set_assignee_memberships
+      render :new, status: :unprocessable_content
     else
       redirect_to team_project_path(@team, @project),
                   alert: exception.record.errors.full_messages.to_sentence
@@ -121,6 +135,14 @@ class TasksController < ApplicationController
     @parent_task = @project.tasks
                            .where(parent_task_id: nil)
                            .find(params.expect(:id))
+  end
+
+  def set_assignee_memberships
+    @assignee_memberships = @team.team_memberships
+                                 .active
+                                 .where(role: %w[owner member])
+                                 .includes(:user)
+                                 .order(:id)
   end
 
   def task_params

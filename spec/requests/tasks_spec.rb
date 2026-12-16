@@ -169,10 +169,8 @@ RSpec.describe "Tasks", type: :request do
           submit_task(owner, { title: "" })
         end.not_to change(Task, :count)
 
-        expect(response).to redirect_to(
-          team_project_path(team, project)
-        )
-        expect(flash[:alert]).to be_present
+        expect(response).to have_http_status(:unprocessable_content)
+
       end
 
       it "タイトルが未送信の場合は作成せずエラーを返す" do
@@ -180,10 +178,8 @@ RSpec.describe "Tasks", type: :request do
           submit_task(owner, { description: "タスクの説明" })
         end.not_to change(Task, :count)
 
-        expect(response).to redirect_to(
-          team_project_path(team, project)
-        )
-        expect(flash[:alert]).to be_present
+        expect(response).to have_http_status(:unprocessable_content)
+
       end
     end
 

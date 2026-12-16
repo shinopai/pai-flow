@@ -1,0 +1,85 @@
+<% content_for :title, "タスク作成 | PaiFlow" %>
+<section class="task-form">
+  <h1 class="task-form__title">タスクを作成</h1>
+  <p class="task-form__description">
+    <%= @project.name %> に新しいタスクを作成します。
+  </p>
+  <% @task.errors.full_messages_for(:base).each do |message| %>
+    <p class="form__error"><%= message %></p>
+  <% end %>
+  <%= form_with model: [@team, @project, @task],
+                class: "form u-flex-column",
+                html: { novalidate: true } do |f| %>
+    <div class="form__group">
+      <%= f.label :title, "タスク名", class: "form__label" %>
+      <%= f.text_field :title,
+                       class: "form__input",
+                       maxlength: 100,
+                       autofocus: true %>
+      <% @task.errors.full_messages_for(:title).each do |message| %>
+        <p class="form__error"><%= message %></p>
+      <% end %>
+    </div>
+    <div class="form__group">
+      <%= f.label :description, "説明", class: "form__label" %>
+      <%= f.text_area :description,
+                      class: "form__input",
+                      rows: 5,
+                      maxlength: 500 %>
+      <% @task.errors.full_messages_for(:description).each do |message| %>
+        <p class="form__error"><%= message %></p>
+      <% end %>
+    </div>
+    <div class="form__group">
+      <%= f.label :due_date, "期限", class: "form__label" %>
+      <%= f.date_field :due_date, class: "form__input" %>
+      <% @task.errors.full_messages_for(:due_date).each do |message| %>
+        <p class="form__error"><%= message %></p>
+      <% end %>
+    </div>
+    <div class="form__group">
+      <%= f.label :priority, "優先度", class: "form__label" %>
+      <%= f.select :priority,
+                   [["高", "high"], ["中", "medium"], ["低", "low"]],
+                   {},
+                   class: "form__input" %>
+      <% @task.errors.full_messages_for(:priority).each do |message| %>
+        <p class="form__error"><%= message %></p>
+      <% end %>
+    </div>
+    <div class="form__group">
+      <%= f.label :status, "ステータス", class: "form__label" %>
+      <%= f.select :status,
+                   [
+                     ["未着手", "not_started"],
+                     ["進行中", "in_progress"],
+                     ["完了", "completed"]
+                   ],
+                   {},
+                   class: "form__input" %>
+      <% @task.errors.full_messages_for(:status).each do |message| %>
+        <p class="form__error"><%= message %></p>
+      <% end %>
+    </div>
+    <div class="form__group">
+      <%= f.label :assignee_membership_id,
+                  "担当者",
+                  class: "form__label" %>
+      <%= f.collection_select :assignee_membership_id,
+                              @assignee_memberships,
+                              :id,
+                              ->(membership) { membership.user.name },
+                              { include_blank: "未設定" },
+                              class: "form__input" %>
+      <% @task.errors.full_messages_for(:assignee_membership_id).each do |message| %>
+        <p class="form__error"><%= message %></p>
+      <% end %>
+    </div>
+    <div class="form__actions u-flex-column">
+      <%= f.submit "タスクを作成", class: "form__submit" %>
+      <%= link_to "キャンセル",
+                  team_project_path(@team, @project),
+                  class: "task-form__cancel" %>
+    </div>
+  <% end %>
+</section>

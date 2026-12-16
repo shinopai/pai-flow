@@ -24,9 +24,37 @@
   @include font-set("sm", 1.5, 0);
 }
 
+.task-list__header-actions {
+  gap: space("lg");
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: space("sm");
+}
+
+.task-list__create-link {
+  display: inline-block;
+  padding: space("sm") space("lg");
+  color: color("bg-base");
+  background-color: color("focus");
+  border-radius: radius("md");
+  @include font-set("sm", 1.5, 0);
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.task-list__create-link:hover {
+  opacity: 0.9;
+}
+
+.task-list__create-link:focus-visible {
+  outline: 2px solid color("focus");
+  outline-offset: 2px;
+}
+
 .task-list__back-link {
   display: inline-block;
-  margin-top: space("md");
+  margin-top: 0;
   color: color("focus");
   @include font-set("sm", 1.5, 0);
   text-decoration: none;
@@ -125,6 +153,45 @@
   text-align: center;
 }
 
+// タスク作成フォーム
+.task-form {
+  width: 100%;
+  max-width: width("modal-sm");
+  margin: space("2xl") auto;
+  padding: space("xl");
+  background-color: color("bg-base");
+  border: rem(1) solid color("muted");
+  border-radius: radius("lg");
+}
+
+.task-form__title {
+  margin-bottom: space("sm");
+  color: color("text-main");
+  @include font-set("2xl", 1.3, 0);
+  font-weight: 700;
+}
+
+.task-form__description {
+  margin-bottom: space("xl");
+  color: color("text-sub");
+  @include font-set("sm", 1.6, 0);
+}
+
+.task-form__cancel {
+  display: block;
+  margin-top: space("md");
+  color: color("text-sub");
+  @include font-set("sm", 1.5, 0);
+  text-align: center;
+  text-decoration: none;
+}
+
+.task-form__cancel:hover,
+.task-form__cancel:focus-visible {
+  color: color("focus");
+  text-decoration: underline;
+}
+
 @include max-screen("sm") {
   .task-list {
     padding: space("lg") space("md");
@@ -132,6 +199,10 @@
 
   .task-list__title {
     @include font-set("xl", 1.3, 0);
+  }
+
+  .task-list__header-actions {
+    gap: space("md");
   }
 
   .task-list__item {
@@ -146,5 +217,14 @@
   .task-list__metadata span {
     display: block;
     margin-right: 0;
+  }
+
+  .task-form {
+    margin: space("lg") auto;
+    padding: space("lg");
+  }
+
+  .task-form__title {
+    @include font-set("xl", 1.3, 0);
   }
 }

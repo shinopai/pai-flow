@@ -108,9 +108,16 @@
           <%= @tasks.size %>件
         </span>
       </div>
-      <%= link_to "タスク一覧を見る",
-                  team_project_tasks_path(@team, @project),
-                  class: "project-detail__edit-button" %>
+      <div class="project-detail__actions u-flex">
+        <% if policy(@project).update? %>
+          <%= link_to "タスクを作成",
+                      new_team_project_task_path(@team, @project),
+                      class: "project-detail__edit-button" %>
+        <% end %>
+        <%= link_to "タスク一覧を見る",
+                    team_project_tasks_path(@team, @project),
+                    class: "project-detail__edit-button" %>
+      </div>
     </div>
     <% if @tasks.any? %>
       <div class="project-detail__task-list u-flex-column">
