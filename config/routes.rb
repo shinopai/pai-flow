@@ -72,6 +72,10 @@ Rails.application.routes.draw do
             to: "tasks#reorder",
             as: :reorder_tasks
 
+      get "kanban",
+          to: "tasks#kanban",
+          as: :kanban
+
       resources :tasks, only: %i[index new create show update destroy] do
         post "subtasks",
              to: "tasks#create_subtask",

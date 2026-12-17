@@ -153,6 +153,159 @@
   text-align: center;
 }
 
+// カンバン
+.task-kanban {
+  width: 100%;
+  max-width: width("inner");
+  margin: 0 auto;
+  padding: space("xl") space("md");
+}
+
+.task-kanban__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: space("md");
+  margin-bottom: space("xl");
+}
+
+.task-kanban__title {
+  margin-bottom: space("sm");
+  color: color("text-main");
+  @include font-set("2xl", 1.3, 0);
+  font-weight: 700;
+}
+
+.task-kanban__project-name {
+  color: color("text-sub");
+  @include font-set("sm", 1.5, 0);
+}
+
+.task-kanban__back-link {
+  display: inline-block;
+  color: color("focus");
+  @include font-set("sm", 1.5, 0);
+  text-decoration: none;
+}
+
+.task-kanban__back-link:hover,
+.task-kanban__back-link:focus-visible {
+  text-decoration: underline;
+}
+
+.task-kanban__board {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: space("lg");
+  align-items: start;
+}
+
+.task-kanban__column {
+  min-width: 0;
+  padding: space("md");
+  background-color: color("bg-sub");
+  border: rem(1) solid color("muted");
+  border-radius: radius("lg");
+}
+
+.task-kanban__column-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: space("sm");
+  margin-bottom: space("md");
+  padding-bottom: space("md");
+  border-bottom: rem(1) solid color("muted");
+}
+
+.task-kanban__column-header h2 {
+  color: color("text-main");
+  @include font-set("base", 1.5, 0);
+  font-weight: 700;
+}
+
+.task-kanban__count {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-width: rem(28);
+  height: rem(28);
+  padding: 0 space("sm");
+  color: color("focus");
+  background-color: color("bg-base");
+  border-radius: radius("full");
+  @include font-set("xs", 1.5, 0);
+  font-weight: 700;
+}
+
+.task-kanban__cards {
+  display: flex;
+  flex-direction: column;
+  gap: space("md");
+  min-height: rem(100);
+}
+
+.task-kanban__card {
+  padding: space("md");
+  background-color: color("bg-base");
+  border: rem(1) solid color("muted");
+  border-radius: radius("md");
+}
+
+.task-kanban__card-title {
+  margin-bottom: space("md");
+  @include font-set("sm", 1.5, 0);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.task-kanban__card-title a {
+  color: color("text-main");
+  text-decoration: none;
+}
+
+.task-kanban__card-title a:hover,
+.task-kanban__card-title a:focus-visible {
+  color: color("focus");
+  text-decoration: underline;
+}
+
+.task-kanban__parent {
+  margin-bottom: space("sm");
+  color: color("text-sub");
+  @include font-set("xs", 1.5, 0);
+  overflow-wrap: anywhere;
+}
+
+.task-kanban__meta {
+  padding-top: space("sm");
+  color: color("text-sub");
+  border-top: rem(1) solid color("muted");
+  @include font-set("xs", 1.6, 0);
+}
+
+.task-kanban__meta p {
+  margin-bottom: space("xs");
+  overflow-wrap: anywhere;
+}
+
+.task-kanban__meta p:last-child {
+  margin-bottom: 0;
+}
+
+.task-kanban__meta .is-overdue {
+  color: color("danger");
+  font-weight: 700;
+}
+
+.task-kanban__empty {
+  padding: space("xl") space("sm");
+  color: color("text-sub");
+  @include font-set("xs", 1.6, 0);
+  text-align: center;
+}
+
 // タスク作成フォーム
 .task-form {
   width: 100%;
@@ -380,6 +533,27 @@
   .task-list__metadata span {
     display: block;
     margin-right: 0;
+  }
+
+  .task-kanban {
+    padding: space("lg") space("md");
+  }
+
+  .task-kanban__title {
+    @include font-set("xl", 1.3, 0);
+  }
+
+  .task-kanban__header {
+    align-items: flex-start;
+  }
+
+  .task-kanban__board {
+    grid-template-columns: 1fr;
+    gap: space("md");
+  }
+
+  .task-kanban__column {
+    padding: space("md");
   }
 
   .task-form {

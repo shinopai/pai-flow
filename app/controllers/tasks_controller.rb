@@ -22,6 +22,21 @@ class TasksController < ApplicationController
     )
   end
 
+  def kanban
+    authorize @team, :show?
+
+    tasks = Tasks::ListService.call(
+      project: @project,
+      sort_by: "manual"
+    )
+
+    @tasks = tasks.flat_map do |task|
+      [task, *task.subtasks]
+    end
+
+    @tasks_by_status = @tasks.group_by(&:status)
+  end
+
   def show
     authorize @team, :show?
 
