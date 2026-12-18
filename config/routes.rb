@@ -76,6 +76,14 @@ Rails.application.routes.draw do
           to: "tasks#kanban",
           as: :kanban
 
+      get "calendar",
+          to: "tasks#calendar",
+          as: :calendar
+
+      patch "tasks/:id/due_date",
+            to: "tasks#update_due_date",
+            as: :update_task_due_date
+
       resources :tasks, only: %i[index new create show update destroy] do
         post "subtasks",
              to: "tasks#create_subtask",

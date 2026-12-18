@@ -7,7 +7,12 @@ class TasksController < ApplicationController
   before_action :set_team
   # rubocop:disable-next Rails/LexicallyScopedActionFilter
   before_action :set_project, except: :search
-  before_action :set_task, only: %i[show update destroy]
+  before_action :set_task, only: %i[
+    show
+    update
+    destroy
+    update_due_date
+  ]
   before_action :set_parent_task, only: :create_subtask
 
   rescue_from ActiveRecord::RecordInvalid, with: :handle_record_invalid
@@ -35,6 +40,34 @@ class TasksController < ApplicationController
     end
 
     @tasks_by_status = @tasks.group_by(&:status)
+  end
+
+  def calendar
+    authorize @team, :show?
+
+    set_calendar_month
+    set_calendar_range
+
+    @calendar_tasks_by_date = Tasks::CalendarService.call(
+      project: @project,
+      start_date: @calendar_start_date,
+      end_date: @calendar_end_date
+    )
+  end
+
+  def update_due_date
+    authorize @task, :update?
+
+    unless params.key?(:due_date)
+      raise ActionController::ParameterMissing, :due_date
+    end
+
+    Tasks::UpdateService.call(
+      task: @task,
+      attributes: { due_date: params[:due_date] }
+    )
+
+    render_due_date_response
   end
 
   def show
@@ -141,24 +174,58 @@ class TasksController < ApplicationController
 
   private
 
+  def set_calendar_month
+    @month = Date.strptime(
+      params[:month].presence || Date.current.strftime("%Y-%m"),
+      "%Y-%m"
+    ).beginning_of_month
+  rescue Date::Error, TypeError
+    @month = Date.current.beginning_of_month
+  end
+
+  def set_calendar_range
+    @calendar_start_date = @month.beginning_of_month.beginning_of_week(:sunday)
+    @calendar_end_date = @month.end_of_month.end_of_week(:sunday)
+  end
+
   def handle_record_invalid(exception)
-    if action_name == "reorder"
-      render json: {
-        errors: exception.record.errors.full_messages
-      }, status: :unprocessable_content
-    elsif action_name == "create"
-      @task = exception.record
-      set_assignee_memberships
-      render :new, status: :unprocessable_content
-    elsif action_name == "update"
-      @task = exception.record
-      @parent_task = @task.parent_task
-      set_assignee_memberships
-      render :show, status: :unprocessable_content
+    case action_name
+    when "reorder", "update_due_date"
+      render_validation_errors(exception)
+    when "create"
+      render_create_errors(exception)
+    when "update"
+      render_update_errors(exception)
     else
       redirect_to team_project_path(@team, @project),
                   alert: exception.record.errors.full_messages.to_sentence
     end
+  end
+
+  def render_validation_errors(exception)
+    render json: {
+      errors: exception.record.errors.full_messages
+    }, status: :unprocessable_content
+  end
+
+  def render_create_errors(exception)
+    @task = exception.record
+    set_assignee_memberships
+    render :new, status: :unprocessable_content
+  end
+
+  def render_update_errors(exception)
+    @task = exception.record
+    @parent_task = @task.parent_task
+    set_assignee_memberships
+    render :show, status: :unprocessable_content
+  end
+
+  def render_due_date_response
+    render json: {
+      task_id: @task.id,
+      due_date: @task.due_date&.iso8601
+    }, status: :ok
   end
 
   def set_team

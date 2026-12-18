@@ -306,6 +306,200 @@
   text-align: center;
 }
 
+// カレンダー
+.task-calendar {
+  width: 100%;
+  max-width: width("inner");
+  margin: 0 auto;
+  padding: space("xl") space("md");
+}
+
+.task-calendar__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: space("md");
+  margin-bottom: space("xl");
+}
+
+.task-calendar__title {
+  margin-bottom: space("sm");
+  color: color("text-main");
+  @include font-set("2xl", 1.3, 0);
+  font-weight: 700;
+}
+
+.task-calendar__project-name {
+  color: color("text-sub");
+  @include font-set("sm", 1.5, 0);
+}
+
+.task-calendar__back-link {
+  display: inline-block;
+  color: color("focus");
+  @include font-set("sm", 1.5, 0);
+  text-decoration: none;
+}
+
+.task-calendar__back-link:hover,
+.task-calendar__back-link:focus-visible {
+  text-decoration: underline;
+}
+
+.task-calendar__navigation {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: space("md");
+  margin-bottom: space("lg");
+}
+
+.task-calendar__month-title {
+  color: color("text-main");
+  @include font-set("xl", 1.4, 0);
+  font-weight: 700;
+}
+
+.task-calendar__month-link {
+  display: inline-block;
+  padding: space("sm") space("md");
+  color: color("focus");
+  background-color: color("bg-sub");
+  border: rem(1) solid color("muted");
+  border-radius: radius("md");
+  @include font-set("sm", 1.5, 0);
+  text-decoration: none;
+}
+
+.task-calendar__month-link:hover,
+.task-calendar__month-link:focus-visible {
+  background-color: color("bg-base");
+  border-color: color("focus");
+}
+
+.task-calendar__status {
+  min-height: rem(24);
+  margin-bottom: space("sm");
+  color: color("text-sub");
+  @include font-set("sm", 1.5, 0);
+}
+
+.task-calendar__weekdays,
+.task-calendar__grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.task-calendar__weekdays {
+  border-top: rem(1) solid color("muted");
+  border-left: rem(1) solid color("muted");
+}
+
+.task-calendar__weekday {
+  padding: space("sm");
+  color: color("text-sub");
+  background-color: color("bg-sub");
+  border-right: rem(1) solid color("muted");
+  border-bottom: rem(1) solid color("muted");
+  @include font-set("xs", 1.5, 0);
+  font-weight: 700;
+  text-align: center;
+}
+
+.task-calendar__day {
+  min-width: 0;
+  min-height: rem(130);
+  padding: space("sm");
+  background-color: color("bg-base");
+  border-right: rem(1) solid color("muted");
+  border-bottom: rem(1) solid color("muted");
+}
+
+.task-calendar__day:nth-child(7n + 1) {
+  border-left: rem(1) solid color("muted");
+}
+
+.task-calendar__day.is-outside-month {
+  background-color: color("bg-sub");
+}
+
+.task-calendar__day.is-outside-month .task-calendar__day-number {
+  color: color("text-sub");
+  opacity: 0.5;
+}
+
+.task-calendar__day.is-today {
+  background-color: color("bg-sub");
+  box-shadow: inset 0 0 0 rem(2) color("focus");
+}
+
+.task-calendar__day.is-drop-target {
+  background-color: color("bg-sub");
+  box-shadow: inset 0 0 0 rem(2) color("focus");
+}
+
+.task-calendar__day-number {
+  margin-bottom: space("sm");
+  color: color("text-main");
+  @include font-set("sm", 1.5, 0);
+  font-weight: 700;
+}
+
+.task-calendar__day-tasks {
+  display: flex;
+  flex-direction: column;
+  gap: space("xs");
+}
+
+.task-calendar__task {
+  display: block;
+  min-width: 0;
+  padding: space("xs") space("sm");
+  color: color("text-main");
+  background-color: color("bg-sub");
+  border-left: rem(3) solid color("focus");
+  border-radius: radius("sm");
+  @include font-set("xs", 1.5, 0);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  cursor: grab;
+}
+
+.task-calendar__task:hover,
+.task-calendar__task:focus-visible {
+  color: color("focus");
+  background-color: color("bg-base");
+  text-decoration: underline;
+}
+
+.task-calendar__task:active {
+  cursor: grabbing;
+}
+
+.task-calendar__task.is-selected {
+  background-color: color("bg-base");
+  outline: rem(2) solid color("focus");
+  outline-offset: rem(2);
+}
+
+.task-calendar__task.is-updating {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.task-calendar__task-type {
+  display: block;
+  margin-bottom: space("xs");
+  color: color("text-sub");
+  @include font-set("xs", 1.3, 0);
+}
+
+.task-calendar__task-title {
+  display: block;
+  font-weight: 600;
+}
+
 // タスク作成フォーム
 .task-form {
   width: 100%;
@@ -554,6 +748,36 @@
 
   .task-kanban__column {
     padding: space("md");
+  }
+
+  .task-calendar {
+    padding: space("lg") space("md");
+  }
+
+  .task-calendar__title {
+    @include font-set("xl", 1.3, 0);
+  }
+
+  .task-calendar__header {
+    align-items: flex-start;
+  }
+
+  .task-calendar__day {
+    min-height: rem(90);
+    padding: space("xs");
+  }
+
+  .task-calendar__weekday {
+    padding: space("xs");
+  }
+
+  .task-calendar__task {
+    padding: space("xs");
+    @include font-set("xs", 1.3, 0);
+  }
+
+  .task-calendar__task-type {
+    display: none;
   }
 
   .task-form {
