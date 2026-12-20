@@ -1,5 +1,52 @@
 @use "../abstracts" as *;
 
+// タスク表示切り替え
+.task-view-switcher {
+  display: flex;
+  flex-wrap: wrap;
+  gap: space("sm");
+  width: 100%;
+  max-width: width("inner");
+  margin: space("xl") auto 0;
+  padding: 0 space("md");
+}
+
+.task-view-switcher__button {
+  padding: space("sm") space("lg");
+  color: color("text-sub");
+  background-color: color("bg-base");
+  border: rem(1) solid color("muted");
+  border-radius: radius("md");
+  @include font-set("sm", 1.5, 0);
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    color 0.2s,
+    background-color 0.2s,
+    border-color 0.2s;
+}
+
+.task-view-switcher__button:hover {
+  color: color("focus");
+  border-color: color("focus");
+}
+
+.task-view-switcher__button[aria-pressed="true"] {
+  color: color("bg-base");
+  background-color: color("focus");
+  border-color: color("focus");
+}
+
+.task-view-switcher__button:focus-visible {
+  outline: rem(2) solid color("focus");
+  outline-offset: rem(2);
+}
+
+.task-view-switcher__button:disabled {
+  opacity: 0.5;
+  cursor: pointer;
+}
+
 // タスク一覧
 .task-list {
   width: 100%;
@@ -703,6 +750,17 @@
 }
 
 @include max-screen("sm") {
+  .task-view-switcher {
+    gap: space("xs");
+    margin-top: space("lg");
+  }
+
+  .task-view-switcher__button {
+    flex: 1;
+    padding: space("sm");
+    @include font-set("xs", 1.5, 0);
+  }
+
   .task-list {
     padding: space("lg") space("md");
   }

@@ -1,0 +1,37 @@
+<nav class="task-view-switcher" aria-label="タスク表示形式">
+  <button
+    type="button"
+    class="task-view-switcher__button"
+    data-task-view-target="button"
+    data-task-view-name-param="list"
+    data-task-view-url-param="<%= team_project_tasks_path(@team, @project) %>"
+    data-action="click->task-view#switch"
+    aria-pressed="<%= current_user.last_selected_task_view == "list" %>"
+  >
+    リスト
+  </button>
+
+  <button
+    type="button"
+    class="task-view-switcher__button"
+    data-task-view-target="button"
+    data-task-view-name-param="kanban"
+    data-task-view-url-param="<%= team_project_kanban_path(@team, @project) %>"
+    data-action="click->task-view#switch"
+    aria-pressed="<%= current_user.last_selected_task_view == "kanban" %>"
+  >
+    カンバン
+  </button>
+
+  <button
+    type="button"
+    class="task-view-switcher__button"
+    data-task-view-target="button"
+    data-task-view-name-param="calendar"
+    data-task-view-url-param="<%= team_project_calendar_path(@team, @project) %>"
+    data-action="click->task-view#switch"
+    aria-pressed="<%= current_user.last_selected_task_view == "calendar" %>"
+  >
+    カレンダー
+  </button>
+</nav>

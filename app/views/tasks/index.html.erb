@@ -1,103 +1,117 @@
 <% content_for :title, "タスク一覧 | PaiFlow" %>
-<div class="task-list">
-  <header class="task-list__header">
-    <div>
-      <h1 class="task-list__title">タスク一覧</h1>
-      <p class="task-list__project-name">
-        <%= @project.name %>
-      </p>
-    </div>
-    <div class="task-list__header-actions u-flex">
-      <% if policy(@project).update? %>
-        <%= link_to "タスクを作成",
-                    new_team_project_task_path(@team, @project),
-                    class: "task-list__create-link" %>
-      <% end %>
-      <%= link_to "プロジェクト詳細に戻る",
-                  team_project_path(@team, @project),
-                  class: "task-list__back-link" %>
-    </div>
-  </header>
-  <% if @tasks.any? %>
-    <ol class="task-list__items">
-      <% @tasks.each do |task| %>
-        <li class="task-list__item">
-          <div class="task-list__main">
-            <%= link_to task.title,
-                        team_project_task_path(@team, @project, task),
-                        class: "task-list__name" %>
-            <span class="task-list__status">
-              <%= {
-                "not_started" => "未着手",
-                "in_progress" => "進行中",
-                "completed" => "完了"
-              }.fetch(task.status) %>
-            </span>
-          </div>
-          <div class="task-list__metadata">
-            <span>
-              担当者：
-              <%= task.assignee_membership&.user&.name || "未設定" %>
-            </span>
-            <span class="<%= "is-overdue" if task.overdue? %>">
-              期限：
-              <%= task.due_date ? l(task.due_date, format: :default) : "未設定" %>
-              <%= "（期限超過）" if task.overdue? %>
-            </span>
-            <span>
-              優先度：
-              <%= {
-                "high" => "高",
-                "medium" => "中",
-                "low" => "低"
-              }.fetch(task.priority) %>
-            </span>
-          </div>
-          <% if task.subtasks.any? %>
-            <ol class="task-list__subtasks">
-              <% task.subtasks.each do |subtask| %>
-                <li class="task-list__subtask">
-                  <div class="task-list__main">
-                    <%= link_to subtask.title,
-                                team_project_task_path(@team, @project, subtask),
-                                class: "task-list__name" %>
-                    <span class="task-list__status">
-                      <%= {
-                        "not_started" => "未着手",
-                        "in_progress" => "進行中",
-                        "completed" => "完了"
-                      }.fetch(subtask.status) %>
-                    </span>
-                  </div>
-                  <div class="task-list__metadata">
-                    <span>
-                      担当者：
-                      <%= subtask.assignee_membership&.user&.name || "未設定" %>
-                    </span>
-                    <span class="<%= "is-overdue" if subtask.overdue? %>">
-                      期限：
-                      <%= subtask.due_date ? l(subtask.due_date, format: :default) : "未設定" %>
-                      <%= "（期限超過）" if subtask.overdue? %>
-                    </span>
-                    <span>
-                      優先度：
-                      <%= {
-                        "high" => "高",
-                        "medium" => "中",
-                        "low" => "低"
-                      }.fetch(subtask.priority) %>
-                    </span>
-                  </div>
-                </li>
-              <% end %>
-            </ol>
+
+<div
+  data-controller="task-view"
+  data-task-view-preferences-url-value="<%= user_task_display_preferences_path %>"
+>
+  <%= render "tasks/view_switcher" %>
+
+  <turbo-frame id="task_view">
+    <div class="task-list">
+      <header class="task-list__header">
+        <div>
+          <h1 class="task-list__title">タスク一覧</h1>
+          <p class="task-list__project-name">
+            <%= @project.name %>
+          </p>
+        </div>
+        <div class="task-list__header-actions u-flex">
+          <% if policy(@project).update? %>
+            <%= link_to "タスクを作成",
+                        new_team_project_task_path(@team, @project),
+                        class: "task-list__create-link" %>
           <% end %>
-        </li>
+          <%= link_to "プロジェクト詳細に戻る",
+                      team_project_path(@team, @project),
+                      class: "task-list__back-link" %>
+        </div>
+      </header>
+
+      <% if @tasks.any? %>
+        <ol class="task-list__items">
+          <% @tasks.each do |task| %>
+            <li class="task-list__item">
+              <div class="task-list__main">
+                <%= link_to task.title,
+                            team_project_task_path(@team, @project, task),
+                            class: "task-list__name" %>
+                <span class="task-list__status">
+                  <%= {
+                    "not_started" => "未着手",
+                    "in_progress" => "進行中",
+                    "completed" => "完了"
+                  }.fetch(task.status) %>
+                </span>
+              </div>
+
+              <div class="task-list__metadata">
+                <span>
+                  担当者：
+                  <%= task.assignee_membership&.user&.name || "未設定" %>
+                </span>
+                <span class="<%= "is-overdue" if task.overdue? %>">
+                  期限：
+                  <%= task.due_date ? l(task.due_date, format: :default) : "未設定" %>
+                  <%= "（期限超過）" if task.overdue? %>
+                </span>
+                <span>
+                  優先度：
+                  <%= {
+                    "high" => "高",
+                    "medium" => "中",
+                    "low" => "低"
+                  }.fetch(task.priority) %>
+                </span>
+              </div>
+
+              <% if task.subtasks.any? %>
+                <ol class="task-list__subtasks">
+                  <% task.subtasks.each do |subtask| %>
+                    <li class="task-list__subtask">
+                      <div class="task-list__main">
+                        <%= link_to subtask.title,
+                                    team_project_task_path(@team, @project, subtask),
+                                    class: "task-list__name" %>
+                        <span class="task-list__status">
+                          <%= {
+                            "not_started" => "未着手",
+                            "in_progress" => "進行中",
+                            "completed" => "完了"
+                          }.fetch(subtask.status) %>
+                        </span>
+                      </div>
+
+                      <div class="task-list__metadata">
+                        <span>
+                          担当者：
+                          <%= subtask.assignee_membership&.user&.name || "未設定" %>
+                        </span>
+                        <span class="<%= "is-overdue" if subtask.overdue? %>">
+                          期限：
+                          <%= subtask.due_date ? l(subtask.due_date, format: :default) : "未設定" %>
+                          <%= "（期限超過）" if subtask.overdue? %>
+                        </span>
+                        <span>
+                          優先度：
+                          <%= {
+                            "high" => "高",
+                            "medium" => "中",
+                            "low" => "低"
+                          }.fetch(subtask.priority) %>
+                        </span>
+                      </div>
+                    </li>
+                  <% end %>
+                </ol>
+              <% end %>
+            </li>
+          <% end %>
+        </ol>
+      <% else %>
+        <p class="task-list__empty">
+          タスクはまだ登録されていません。
+        </p>
       <% end %>
-    </ol>
-  <% else %>
-    <p class="task-list__empty">
-      タスクはまだ登録されていません。
-    </p>
-  <% end %>
+    </div>
+  </turbo-frame>
 </div>

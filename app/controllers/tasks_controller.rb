@@ -19,6 +19,7 @@ class TasksController < ApplicationController
 
   def index
     authorize @team, :show?
+    return if redirect_to_preferred_task_view
 
     @sort_by = current_user.last_selected_task_sort.presence || "manual"
     @tasks = Tasks::ListService.call(
@@ -29,6 +30,7 @@ class TasksController < ApplicationController
 
   def kanban
     authorize @team, :show?
+    return if redirect_to_preferred_task_view
 
     tasks = Tasks::ListService.call(
       project: @project,
@@ -44,6 +46,7 @@ class TasksController < ApplicationController
 
   def calendar
     authorize @team, :show?
+    return if redirect_to_preferred_task_view
 
     set_calendar_month
     set_calendar_range
@@ -173,6 +176,24 @@ class TasksController < ApplicationController
   end
 
   private
+
+  def redirect_to_preferred_task_view
+    return false if turbo_frame_request?
+
+    target_path = case current_user.last_selected_task_view
+                  when "kanban"
+                    team_project_kanban_path(@team, @project)
+                  when "calendar"
+                    team_project_calendar_path(@team, @project)
+                  else
+                    team_project_tasks_path(@team, @project)
+                  end
+
+    return false if request.path == target_path
+
+    redirect_to target_path
+    true
+  end
 
   def set_calendar_month
     @month = Date.strptime(

@@ -1,83 +1,100 @@
 <% content_for :title, "カンバン | PaiFlow" %>
-<div class="task-kanban">
-  <header class="task-kanban__header">
-    <div>
-      <h1 class="task-kanban__title">カンバン</h1>
-      <p class="task-kanban__project-name">
-        <%= @project.name %>
-      </p>
-    </div>
-    <%= link_to "プロジェクト詳細に戻る",
-                team_project_path(@team, @project),
-                class: "task-kanban__back-link" %>
-  </header>
-  <% statuses = [
-    ["not_started", "未着手"],
-    ["in_progress", "進行中"],
-    ["completed", "完了"]
-  ] %>
-  <% priorities = {
-    "high" => "高",
-    "medium" => "中",
-    "low" => "低"
-  } %>
-  <div class="task-kanban__board">
-    <% statuses.each do |status, label| %>
-      <section
-        class="task-kanban__column"
-        data-status="<%= status %>"
-        aria-labelledby="kanban-heading-<%= status %>"
-      >
-        <div class="task-kanban__column-header">
-          <h2 id="kanban-heading-<%= status %>">
-            <%= label %>
-          </h2>
-          <span class="task-kanban__count">
-            <%= @tasks_by_status.fetch(status, []).size %>
-          </span>
+
+<div
+  data-controller="task-view"
+  data-task-view-preferences-url-value="<%= user_task_display_preferences_path %>"
+>
+  <%= render "tasks/view_switcher" %>
+
+  <turbo-frame id="task_view">
+    <div class="task-kanban">
+      <header class="task-kanban__header">
+        <div>
+          <h1 class="task-kanban__title">カンバン</h1>
+          <p class="task-kanban__project-name">
+            <%= @project.name %>
+          </p>
         </div>
-        <div class="task-kanban__cards">
-          <% @tasks_by_status.fetch(status, []).each do |task| %>
-            <article
-              class="task-kanban__card"
-              data-task-id="<%= task.id %>"
-              data-task-status="<%= task.status %>"
-              data-task-position="<%= task.position %>"
-              data-parent-task-id="<%= task.parent_task_id %>"
-            >
-              <% if task.parent_task.present? %>
-                <p class="task-kanban__parent">
-                  親タスク：<%= task.parent_task.title %>
+        <%= link_to "プロジェクト詳細に戻る",
+                    team_project_path(@team, @project),
+                    class: "task-kanban__back-link" %>
+      </header>
+
+      <% statuses = [
+        ["not_started", "未着手"],
+        ["in_progress", "進行中"],
+        ["completed", "完了"]
+      ] %>
+
+      <% priorities = {
+        "high" => "高",
+        "medium" => "中",
+        "low" => "低"
+      } %>
+
+      <div class="task-kanban__board">
+        <% statuses.each do |status, label| %>
+          <section
+            class="task-kanban__column"
+            data-status="<%= status %>"
+            aria-labelledby="kanban-heading-<%= status %>"
+          >
+            <div class="task-kanban__column-header">
+              <h2 id="kanban-heading-<%= status %>">
+                <%= label %>
+              </h2>
+              <span class="task-kanban__count">
+                <%= @tasks_by_status.fetch(status, []).size %>
+              </span>
+            </div>
+
+            <div class="task-kanban__cards">
+              <% @tasks_by_status.fetch(status, []).each do |task| %>
+                <article
+                  class="task-kanban__card"
+                  data-task-id="<%= task.id %>"
+                  data-task-status="<%= task.status %>"
+                  data-task-position="<%= task.position %>"
+                  data-parent-task-id="<%= task.parent_task_id %>"
+                >
+                  <% if task.parent_task.present? %>
+                    <p class="task-kanban__parent">
+                      親タスク：<%= task.parent_task.title %>
+                    </p>
+                  <% end %>
+
+                  <h3 class="task-kanban__card-title">
+                    <%= link_to task.title,
+                                team_project_task_path(@team, @project, task) %>
+                  </h3>
+
+                  <div class="task-kanban__meta">
+                    <p>
+                      担当者：
+                      <%= task.assignee_membership&.user&.name || "未設定" %>
+                    </p>
+                    <p class="<%= "is-overdue" if task.overdue? %>">
+                      期限：
+                      <%= task.due_date ? l(task.due_date, format: :default) : "未設定" %>
+                      <%= "（期限超過）" if task.overdue? %>
+                    </p>
+                    <p>
+                      優先度：
+                      <%= priorities.fetch(task.priority) %>
+                    </p>
+                  </div>
+                </article>
+              <% end %>
+
+              <% if @tasks_by_status.fetch(status, []).empty? %>
+                <p class="task-kanban__empty">
+                  このステータスのタスクはありません。
                 </p>
               <% end %>
-              <h3 class="task-kanban__card-title">
-                <%= link_to task.title,
-                            team_project_task_path(@team, @project, task) %>
-              </h3>
-              <div class="task-kanban__meta">
-                <p>
-                  担当者：
-                  <%= task.assignee_membership&.user&.name || "未設定" %>
-                </p>
-                <p class="<%= "is-overdue" if task.overdue? %>">
-                  期限：
-                  <%= task.due_date ? l(task.due_date, format: :default) : "未設定" %>
-                  <%= "（期限超過）" if task.overdue? %>
-                </p>
-                <p>
-                  優先度：
-                  <%= priorities.fetch(task.priority) %>
-                </p>
-              </div>
-            </article>
-          <% end %>
-          <% if @tasks_by_status.fetch(status, []).empty? %>
-            <p class="task-kanban__empty">
-              このステータスのタスクはありません。
-            </p>
-          <% end %>
-        </div>
-      </section>
-    <% end %>
-  </div>
+            </div>
+          </section>
+        <% end %>
+      </div>
+    </div>
+  </turbo-frame>
 </div>

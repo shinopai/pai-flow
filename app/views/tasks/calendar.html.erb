@@ -1,98 +1,118 @@
 <% content_for :title, "カレンダー | PaiFlow" %>
+
 <div
-  class="task-calendar"
-  data-controller="calendar"
-  data-action="
-    pointerdown->calendar#pointerDown
-  click->calendar#click
-  dragstart->calendar#dragStart
-  dragover->calendar#dragOver
-  drop->calendar#drop
-  dragend->calendar#dragEnd
-  "
-  >
-  <header class="task-calendar__header">
-    <div>
-      <h1 class="task-calendar__title">カレンダー</h1>
-      <p class="task-calendar__project-name">
-        <%= @project.name %>
-      </p>
-    </div>
-    <%= link_to "プロジェクト詳細に戻る",
-                team_project_path(@team, @project),
-                class: "task-calendar__back-link" %>
-  </header>
-  <div class="task-calendar__navigation">
-    <%= link_to "前月",
-                team_project_calendar_path(
-                  @team,
-                  @project,
-                  month: @month.prev_month.strftime("%Y-%m")
-                ),
-                class: "task-calendar__month-link" %>
-    <h2 class="task-calendar__month-title">
-      <%= l(@month, format: "%Y年%m月") %>
-    </h2>
-    <%= link_to "翌月",
-                team_project_calendar_path(
-                  @team,
-                  @project,
-                  month: @month.next_month.strftime("%Y-%m")
-                ),
-                class: "task-calendar__month-link" %>
-  </div>
-  <p
-    class="task-calendar__status"
-    data-calendar-status
-    aria-live="polite"
-  ></p>
-  <% weekdays = %w[日 月 火 水 木 金 土] %>
-  <div class="task-calendar__weekdays">
-    <% weekdays.each do |weekday| %>
-      <div class="task-calendar__weekday">
-        <%= weekday %>
-      </div>
-    <% end %>
-  </div>
-  <div class="task-calendar__grid">
-    <% (@calendar_start_date..@calendar_end_date).each do |date| %>
-      <% day_tasks = @calendar_tasks_by_date.fetch(date, []) %>
-      <section
-        class="
-          task-calendar__day
-          <%= "is-outside-month" if date.month != @month.month %>
-          <%= "is-today" if date == Date.current %>
-        "
-        data-date="<%= date.iso8601 %>"
-      >
-        <h3 class="task-calendar__day-number">
-          <%= date.day %>
-        </h3>
-        <div class="task-calendar__day-tasks">
-          <% day_tasks.each do |task| %>
-            <%= link_to team_project_task_path(@team, @project, task),
-                        class: "task-calendar__task",
-                        draggable: true,
-                        data: {
-                          task_id: task.id,
-                          update_url: team_project_update_task_due_date_path(
-                            @team,
-                            @project,
-                            task
-                          )
-                        } do %>
-              <% if task.parent_task.present? %>
-                <span class="task-calendar__task-type">
-                  サブタスク
-                </span>
-              <% end %>
-              <span class="task-calendar__task-title">
-                <%= task.title %>
-              </span>
-            <% end %>
-          <% end %>
+  data-controller="task-view"
+  data-task-view-preferences-url-value="<%= user_task_display_preferences_path %>"
+>
+  <%= render "tasks/view_switcher" %>
+
+  <turbo-frame id="task_view">
+    <div
+      class="task-calendar"
+      data-controller="calendar"
+      data-action="
+        pointerdown->calendar#pointerDown
+        click->calendar#click
+        dragstart->calendar#dragStart
+        dragover->calendar#dragOver
+        drop->calendar#drop
+        dragend->calendar#dragEnd
+      "
+    >
+      <header class="task-calendar__header">
+        <div>
+          <h1 class="task-calendar__title">カレンダー</h1>
+          <p class="task-calendar__project-name">
+            <%= @project.name %>
+          </p>
         </div>
-      </section>
-    <% end %>
-  </div>
+        <%= link_to "プロジェクト詳細に戻る",
+                    team_project_path(@team, @project),
+                    class: "task-calendar__back-link" %>
+      </header>
+
+      <div class="task-calendar__navigation">
+        <%= link_to "前月",
+                    team_project_calendar_path(
+                      @team,
+                      @project,
+                      month: @month.prev_month.strftime("%Y-%m")
+                    ),
+                    class: "task-calendar__month-link" %>
+
+        <h2 class="task-calendar__month-title">
+          <%= l(@month, format: "%Y年%m月") %>
+        </h2>
+
+        <%= link_to "翌月",
+                    team_project_calendar_path(
+                      @team,
+                      @project,
+                      month: @month.next_month.strftime("%Y-%m")
+                    ),
+                    class: "task-calendar__month-link" %>
+      </div>
+
+      <p
+        class="task-calendar__status"
+        data-calendar-status
+        aria-live="polite"
+      ></p>
+
+      <% weekdays = %w[日 月 火 水 木 金 土] %>
+
+      <div class="task-calendar__weekdays">
+        <% weekdays.each do |weekday| %>
+          <div class="task-calendar__weekday">
+            <%= weekday %>
+          </div>
+        <% end %>
+      </div>
+
+      <div class="task-calendar__grid">
+        <% (@calendar_start_date..@calendar_end_date).each do |date| %>
+          <% day_tasks = @calendar_tasks_by_date.fetch(date, []) %>
+
+          <section
+            class="
+              task-calendar__day
+              <%= "is-outside-month" if date.month != @month.month %>
+              <%= "is-today" if date == Date.current %>
+            "
+            data-date="<%= date.iso8601 %>"
+          >
+            <h3 class="task-calendar__day-number">
+              <%= date.day %>
+            </h3>
+
+            <div class="task-calendar__day-tasks">
+              <% day_tasks.each do |task| %>
+                <%= link_to team_project_task_path(@team, @project, task),
+                            class: "task-calendar__task",
+                            draggable: true,
+                            data: {
+                              task_id: task.id,
+                              update_url: team_project_update_task_due_date_path(
+                                @team,
+                                @project,
+                                task
+                              )
+                            } do %>
+                  <% if task.parent_task.present? %>
+                    <span class="task-calendar__task-type">
+                      サブタスク
+                    </span>
+                  <% end %>
+
+                  <span class="task-calendar__task-title">
+                    <%= task.title %>
+                  </span>
+                <% end %>
+              <% end %>
+            </div>
+          </section>
+        <% end %>
+      </div>
+    </div>
+  </turbo-frame>
 </div>
