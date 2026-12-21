@@ -21,7 +21,8 @@
         </div>
         <%= link_to "プロジェクト詳細に戻る",
                     team_project_path(@team, @project),
-                    class: "task-kanban__back-link" %>
+                    class: "task-kanban__back-link",
+                    data: { turbo_frame: "_top" } %>
       </header>
       <% statuses = [
         ["not_started", "未着手"],

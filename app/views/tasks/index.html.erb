@@ -22,8 +22,9 @@
                         class: "task-list__create-link" %>
           <% end %>
           <%= link_to "プロジェクト詳細に戻る",
-                      team_project_path(@team, @project),
-                      class: "task-list__back-link" %>
+            team_project_path(@team, @project),
+            class: "task-list__back-link",
+            data: { turbo_frame: "_top" } %>
         </div>
       </header>
       <% if @tasks.any? %>

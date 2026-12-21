@@ -31,15 +31,21 @@
             期限が近いタスクと期限超過のタスク
           </p>
         </div>
-        <%= link_to "すべて見る",
-                    "###",
-                    class: "team-dashboard__more-link" %>
+        <% if @dashboard_data[:tasks].any? %>
+          <%= link_to "すべて見る",
+                      team_project_tasks_path(
+                        @team,
+                        @dashboard_data[:tasks].first.project
+                      ),
+                      class: "team-dashboard__more-link" %>
+        <% end %>
       </div>
       <% if @dashboard_data[:tasks].any? %>
         <ul class="team-dashboard__task-list">
           <% @dashboard_data[:tasks].each do |task| %>
             <li class="team-dashboard__task-item">
-              <%= link_to "###", class: "team-dashboard__task-link" do %>
+              <%= link_to team_project_task_path(@team, task.project, task),
+                          class: "team-dashboard__task-link" do %>
                 <div class="team-dashboard__task-main">
                   <span class="team-dashboard__task-name">
                     <%= task.title %>
