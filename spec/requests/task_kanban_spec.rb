@@ -24,6 +24,8 @@ RSpec.describe "Task Kanban", type: :request do
   end
 
   def sign_in(user)
+    user.update!(last_selected_task_view: "kanban")
+
     post user_session_path,
          params: {
            user: {

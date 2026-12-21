@@ -134,6 +134,14 @@ class TasksController < ApplicationController
       attributes: task_params
     )
 
+    if request.format.json?
+      render json: {
+        task_id: @task.id,
+        status: @task.status
+      }, status: :ok
+      return
+    end
+
     target_task = parent_task || @task
     notice = is_subtask ? "サブタスクを更新しました。" : "タスクを更新しました。"
 
@@ -216,7 +224,11 @@ class TasksController < ApplicationController
     when "create"
       render_create_errors(exception)
     when "update"
-      render_update_errors(exception)
+      if request.format.json?
+        render_validation_errors(exception)
+      else
+        render_update_errors(exception)
+      end
     else
       redirect_to team_project_path(@team, @project),
                   alert: exception.record.errors.full_messages.to_sentence

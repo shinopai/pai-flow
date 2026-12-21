@@ -1,13 +1,17 @@
 <% content_for :title, "カンバン | PaiFlow" %>
-
 <div
   data-controller="task-view"
   data-task-view-preferences-url-value="<%= user_task_display_preferences_path %>"
 >
   <%= render "tasks/view_switcher" %>
-
   <turbo-frame id="task_view">
-    <div class="task-kanban">
+    <div
+      class="task-kanban"
+      data-controller="task-kanban"
+      data-task-kanban-reorder-url-value="<%= team_project_reorder_tasks_path(@team, @project) %>"
+      data-task-kanban-can-manage-value="<%= policy(@project).reorder? %>"
+      data-action="pointerdown->task-kanban#start"
+      >
       <header class="task-kanban__header">
         <div>
           <h1 class="task-kanban__title">カンバン</h1>
@@ -19,19 +23,17 @@
                     team_project_path(@team, @project),
                     class: "task-kanban__back-link" %>
       </header>
-
       <% statuses = [
         ["not_started", "未着手"],
         ["in_progress", "進行中"],
         ["completed", "完了"]
       ] %>
-
       <% priorities = {
         "high" => "高",
         "medium" => "中",
         "low" => "低"
       } %>
-
+      <p class="task-kanban__status" data-kanban-status role="status" aria-live="polite"></p>
       <div class="task-kanban__board">
         <% statuses.each do |status, label| %>
           <section
@@ -47,7 +49,6 @@
                 <%= @tasks_by_status.fetch(status, []).size %>
               </span>
             </div>
-
             <div class="task-kanban__cards">
               <% @tasks_by_status.fetch(status, []).each do |task| %>
                 <article
@@ -56,18 +57,25 @@
                   data-task-status="<%= task.status %>"
                   data-task-position="<%= task.position %>"
                   data-parent-task-id="<%= task.parent_task_id %>"
+                  data-update-url="<%= team_project_task_path(@team, @project, task) %>"
                 >
+                  <% if policy(@project).reorder? %>
+                    <button
+                      type="button"
+                      class="task-list__drag-handle"
+                      data-task-kanban-handle
+                      aria-label="タスクをドラッグして移動"
+                    >⠿</button>
+                  <% end %>
                   <% if task.parent_task.present? %>
                     <p class="task-kanban__parent">
                       親タスク：<%= task.parent_task.title %>
                     </p>
                   <% end %>
-
                   <h3 class="task-kanban__card-title">
                     <%= link_to task.title,
                                 team_project_task_path(@team, @project, task) %>
                   </h3>
-
                   <div class="task-kanban__meta">
                     <p>
                       担当者：
@@ -85,7 +93,6 @@
                   </div>
                 </article>
               <% end %>
-
               <% if @tasks_by_status.fetch(status, []).empty? %>
                 <p class="task-kanban__empty">
                   このステータスのタスクはありません。

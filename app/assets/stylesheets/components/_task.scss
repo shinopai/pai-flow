@@ -236,6 +236,20 @@
   text-decoration: none;
 }
 
+.task-kanban__status {
+  display: none;
+  margin-bottom: space("md");
+  padding: space("sm") space("md");
+  color: color("text-sub");
+  background-color: color("bg-sub");
+  border-radius: radius("md");
+  @include font-set("sm", 1.5, 0);
+}
+
+.task-kanban__status:not(:empty) {
+  display: block;
+}
+
 .task-kanban__back-link:hover,
 .task-kanban__back-link:focus-visible {
   text-decoration: underline;
@@ -867,4 +881,45 @@
   .task-detail__subtask {
     padding: space("md");
   }
+}
+
+// タスク並び替え用ドラッグハンドル
+.task-list__drag-handle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  float: left;
+  width: 2rem;
+  height: 2rem;
+  margin-right: space("sm");
+  color: color("text-sub");
+  background: transparent;
+  border: 0;
+  border-radius: radius("sm");
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.task-list__drag-handle:hover {
+  color: color("text-main");
+  background-color: color("bg-sub");
+}
+
+.task-list__drag-handle:active {
+  cursor: grabbing;
+}
+
+.task-list__drag-handle:focus-visible {
+  outline: 2px solid color("focus");
+  outline-offset: 2px;
+}
+
+.task-list__item.is-dragging,
+.task-list__subtask.is-dragging {
+  opacity: 0.45;
+  background-color: color("bg-sub");
 }

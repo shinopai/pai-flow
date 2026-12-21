@@ -1,11 +1,11 @@
 <% content_for :title, "タスク一覧 | PaiFlow" %>
-
 <div
-  data-controller="task-view"
+  data-controller="task-view task-drag"
   data-task-view-preferences-url-value="<%= user_task_display_preferences_path %>"
+  data-task-drag-reorder-url-value="<%= team_project_reorder_tasks_path(@team, @project) %>"
+  data-task-drag-enabled-value="<%= @sort_by == "manual" && policy(@project).reorder? %>"
 >
   <%= render "tasks/view_switcher" %>
-
   <turbo-frame id="task_view">
     <div class="task-list">
       <header class="task-list__header">
@@ -26,11 +26,18 @@
                       class: "task-list__back-link" %>
         </div>
       </header>
-
       <% if @tasks.any? %>
-        <ol class="task-list__items">
+        <ol
+          class="task-list__items"
+          data-task-drag-list
+          data-parent-task-id=""
+        >
           <% @tasks.each do |task| %>
-            <li class="task-list__item">
+            <li
+              class="task-list__item"
+              data-task-drag-item
+              data-task-id="<%= task.id %>"
+            >
               <div class="task-list__main">
                 <%= link_to task.title,
                             team_project_task_path(@team, @project, task),
@@ -43,7 +50,6 @@
                   }.fetch(task.status) %>
                 </span>
               </div>
-
               <div class="task-list__metadata">
                 <span>
                   担当者：
@@ -63,11 +69,18 @@
                   }.fetch(task.priority) %>
                 </span>
               </div>
-
               <% if task.subtasks.any? %>
-                <ol class="task-list__subtasks">
+                <ol
+                  class="task-list__subtasks"
+                  data-task-drag-list
+                  data-parent-task-id="<%= task.id %>"
+                >
                   <% task.subtasks.each do |subtask| %>
-                    <li class="task-list__subtask">
+                    <li
+                      class="task-list__subtask"
+                      data-task-drag-item
+                      data-task-id="<%= subtask.id %>"
+                    >
                       <div class="task-list__main">
                         <%= link_to subtask.title,
                                     team_project_task_path(@team, @project, subtask),
@@ -80,7 +93,6 @@
                           }.fetch(subtask.status) %>
                         </span>
                       </div>
-
                       <div class="task-list__metadata">
                         <span>
                           担当者：
