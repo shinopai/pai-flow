@@ -1,0 +1,150 @@
+@use "../abstracts" as *;
+
+// コメントセクション
+.comment-section {
+  margin-top: space("xl");
+}
+
+// コメント一覧
+.comment-list {
+  gap: space("md");
+}
+
+.comment {
+  padding: space("lg");
+  background-color: color("bg-sub");
+  border: rem(1) solid color("muted");
+  border-radius: radius("md");
+}
+
+.comment__header {
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: space("sm");
+  margin-bottom: space("md");
+}
+
+.comment__author {
+  align-items: center;
+  flex-wrap: wrap;
+  gap: space("sm");
+  min-width: 0;
+}
+
+.comment__author strong {
+  color: color("text-main");
+  @include font-set("sm", 1.5, 0);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.comment__author time {
+  color: color("text-sub");
+  @include font-set("xs", 1.5, 0);
+}
+
+.comment__edited {
+  color: color("text-sub");
+  @include font-set("xs", 1.5, 0);
+}
+
+// コメント操作
+.comment__actions {
+  align-items: center;
+  gap: space("sm");
+}
+
+.comment__edit summary {
+  color: color("focus");
+  @include font-set("xs", 1.5, 0);
+  cursor: pointer;
+}
+
+.comment__edit summary:hover,
+.comment__edit summary:focus-visible {
+  text-decoration: underline;
+}
+
+.comment__edit-form {
+  width: 100%;
+  max-width: width("small-inner");
+  margin-top: space("md");
+}
+
+.comment__delete-button {
+  padding: space("xs") space("sm");
+  color: color("danger");
+  background-color: transparent;
+  border: rem(1) solid color("danger");
+  border-radius: radius("sm");
+  @include font-set("xs", 1.5, 0);
+  cursor: pointer;
+  transition:
+    color 0.2s,
+    background-color 0.2s;
+}
+
+.comment__delete-button:hover {
+  color: color("bg-base");
+  background-color: color("danger");
+}
+
+.comment__delete-button:focus-visible {
+  outline: rem(2) solid color("danger");
+  outline-offset: rem(2);
+}
+
+// コメント本文
+.comment__body {
+  color: color("text-main");
+  @include font-set("sm", 1.7, 0);
+  overflow-wrap: anywhere;
+}
+
+.comment__body p {
+  margin-bottom: space("sm");
+}
+
+.comment__body p:last-child {
+  margin-bottom: 0;
+}
+
+// コメントなし
+.comment__empty {
+  padding: space("xl");
+  color: color("text-sub");
+  background-color: color("bg-sub");
+  border-radius: radius("md");
+  @include font-set("sm", 1.6, 0);
+  text-align: center;
+}
+
+// コメント投稿フォーム
+.comment-form {
+  margin-top: space("xl");
+  padding-top: space("xl");
+  border-top: rem(1) solid color("muted");
+}
+
+.comment-form__title {
+  margin-bottom: space("md");
+  color: color("text-main");
+  @include font-set("base", 1.5, 0);
+  font-weight: 700;
+}
+
+// スマートフォン
+@include max-screen("sm") {
+  .comment {
+    padding: space("md");
+  }
+
+  .comment__header {
+    align-items: flex-start;
+  }
+
+  .comment__actions {
+    flex-wrap: wrap;
+  }
+}

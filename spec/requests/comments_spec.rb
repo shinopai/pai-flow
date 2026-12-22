@@ -67,7 +67,9 @@ RSpec.describe "Comments", type: :request do
           expect(comment.body).to eq("テストコメント")
           expect(comment.task).to eq(task)
           expect(comment.team_membership.user).to eq(user)
-          expect(response).to redirect_to(team_project_path(team, project))
+          expect(response).to redirect_to(
+            team_project_task_path(team, project, task)
+          )
           expect(flash[:notice]).to eq("コメントを投稿しました。")
         end
       end
@@ -81,7 +83,9 @@ RSpec.describe "Comments", type: :request do
         end.to change(Comment, :count).by(1)
 
         expect(Comment.last.task).to eq(subtask)
-        expect(response).to redirect_to(team_project_path(team, project))
+        expect(response).to redirect_to(
+          team_project_task_path(team, project, subtask)
+        )
       end
     end
 
@@ -137,7 +141,7 @@ RSpec.describe "Comments", type: :request do
     end
 
     context "不正な本文の場合" do
-      it "空の本文では投稿できない" do
+      it "空の本文では投稿できずエラーを表示する" do
         sign_in(owner)
 
         expect do
@@ -145,20 +149,24 @@ RSpec.describe "Comments", type: :request do
                params: { comment: { body: "" } }
         end.not_to change(Comment, :count)
 
-        expect(response).to redirect_to(team_project_path(team, project))
-        expect(flash[:alert]).to be_present
+        expect(response).to have_http_status(:unprocessable_content)
+
+        expect(response.body).to include("form__error")
       end
 
-      it "1000文字を超える本文では投稿できない" do
+      it "1000文字を超える本文では入力内容を保持してエラーを表示する" do
         sign_in(owner)
+        body = "あ" * 1001
 
         expect do
           post team_project_task_comments_path(team, project, task),
-               params: { comment: { body: "あ" * 1001 } }
+               params: { comment: { body: body } }
         end.not_to change(Comment, :count)
 
-        expect(response).to redirect_to(team_project_path(team, project))
-        expect(flash[:alert]).to be_present
+        expect(response).to have_http_status(:unprocessable_content)
+
+        expect(response.body).to include(body)
+        expect(response.body).to include("form__error")
       end
     end
 
@@ -192,8 +200,24 @@ RSpec.describe "Comments", type: :request do
               params: { comment: { body: "変更後のコメント" } }
 
         expect(comment.reload.body).to eq("変更後のコメント")
-        expect(response).to redirect_to(team_project_path(team, project))
+        expect(response).to redirect_to(
+          team_project_task_path(team, project, task)
+        )
         expect(flash[:notice]).to eq("コメントを更新しました。")
+      end
+
+      it "不正な本文では入力内容を保持してエラーを表示する" do
+        sign_in(owner)
+        body = "あ" * 1001
+
+        patch team_project_task_comment_path(team, project, task, comment),
+              params: { comment: { body: body } }
+
+        expect(comment.reload.body).to eq("変更前のコメント")
+        expect(response).to have_http_status(:unprocessable_content)
+
+        expect(response.body).to include(body)
+        expect(response.body).to include("form__error")
       end
     end
 
@@ -275,7 +299,9 @@ RSpec.describe "Comments", type: :request do
           delete team_project_task_comment_path(team, project, task, comment)
         end.to change(Comment, :count).by(-1)
 
-        expect(response).to redirect_to(team_project_path(team, project))
+        expect(response).to redirect_to(
+          team_project_task_path(team, project, task)
+        )
         expect(flash[:notice]).to eq("コメントを削除しました。")
       end
     end

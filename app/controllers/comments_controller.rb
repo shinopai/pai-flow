@@ -10,7 +10,7 @@ class CommentsController < ApplicationController
   rescue_from ActiveRecord::RecordInvalid, with: :handle_record_invalid
 
   def create
-    @comment = @task.comments.build
+    @comment = Comment.new(task: @task)
     authorize @comment, :create?
 
     Comments::CreateService.call(
@@ -19,7 +19,7 @@ class CommentsController < ApplicationController
       attributes: comment_params
     )
 
-    redirect_to team_project_path(@team, @project),
+    redirect_to team_project_task_path(@team, @project, @task),
                 notice: "コメントを投稿しました。"
   end
 
@@ -32,7 +32,7 @@ class CommentsController < ApplicationController
       attributes: comment_params
     )
 
-    redirect_to team_project_path(@team, @project),
+    redirect_to team_project_task_path(@team, @project, @task),
                 notice: "コメントを更新しました。"
   end
 
@@ -44,7 +44,7 @@ class CommentsController < ApplicationController
       user: current_user
     )
 
-    redirect_to team_project_path(@team, @project),
+    redirect_to team_project_task_path(@team, @project, @task),
                 notice: "コメントを削除しました。"
   end
 
@@ -59,7 +59,14 @@ class CommentsController < ApplicationController
   end
 
   def set_task
-    @task = @project.tasks.find(params.expect(:task_id))
+    @task = @project.tasks
+                    .includes(
+                      :parent_task,
+                      { assignee_membership: :user },
+                      { parent_task: { assignee_membership: :user } },
+                      { subtasks: { assignee_membership: :user } }
+                    )
+                    .find(params.expect(:task_id))
   end
 
   def set_comment
@@ -71,7 +78,30 @@ class CommentsController < ApplicationController
   end
 
   def handle_record_invalid(exception)
-    redirect_to team_project_path(@team, @project),
-                alert: exception.record.errors.full_messages.to_sentence
+    case action_name
+    when "create"
+      @new_comment = exception.record
+    when "update"
+      @editing_comment = exception.record
+    else
+      redirect_to team_project_task_path(@team, @project, @task),
+                  alert: exception.record.errors.full_messages.to_sentence
+      return
+    end
+
+    prepare_task_show
+    render "tasks/show", status: :unprocessable_content
+  end
+
+  def prepare_task_show
+    @parent_task = @task.parent_task
+
+    return unless policy(@task).update?
+
+    @assignee_memberships = @team.team_memberships
+                                 .active
+                                 .where(role: %w[owner member])
+                                 .includes(:user)
+                                 .order(:id)
   end
 end

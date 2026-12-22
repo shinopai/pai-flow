@@ -1,0 +1,148 @@
+<% comments = task.comments
+                  .includes(team_membership: :user)
+                  .order(:created_at, :id) %>
+<% new_comment = @new_comment || Comment.new(task: task) %>
+<% editing_comment = @editing_comment %>
+<section class="task-detail__section comment-section"
+         data-controller="comment-validation">
+  <h2 class="task-detail__section-title">
+    コメント（<%= comments.size %>件）
+  </h2>
+  <% if comments.any? %>
+    <div class="comment-list u-flex u-flex-column">
+      <% comments.each do |comment| %>
+        <% form_comment = if editing_comment&.id == comment.id
+                            editing_comment
+                          else
+                            comment
+                          end %>
+        <article class="comment">
+          <header class="comment__header u-flex">
+            <div class="comment__author u-flex">
+              <strong><%= comment.display_author_name %></strong>
+              <% created_at = comment.created_at.in_time_zone("Asia/Tokyo") %>
+              <time datetime="<%= created_at.iso8601 %>">
+                <%= created_at.strftime("%Y/%m/%d %H:%M") %>
+              </time>
+              <% if comment.updated_at > comment.created_at + 1.second %>
+                <span class="comment__edited">編集済み</span>
+              <% end %>
+            </div>
+            <% if policy(comment).update? %>
+              <div class="comment__actions u-flex">
+                <details class="comment__edit"
+                         <%= "open" if form_comment.errors.any? %>>
+                  <summary>編集</summary>
+                  <%= form_with model: [
+                        team,
+                        project,
+                        task,
+                        form_comment
+                      ],
+                      class: "form comment__edit-form",
+                      html: { novalidate: true } do |f| %>
+                    <div class="form__group">
+                      <%= f.label :body,
+                                  "コメント",
+                                  class: "form__label" %>
+                      <%= f.text_area :body,
+                                      class: "form__input",
+                                      rows: 4,
+                                      maxlength: 1000,
+                                      required: true,
+                                      data: {
+                                        comment_validation_target: (
+                                          "errorField" if form_comment.errors.any?
+                                        )
+                                      } %>
+                      <% if form_comment.errors.any? %>
+                        <div class="form__error">
+                          <ul>
+                            <% form_comment.errors.full_messages.each do |message| %>
+                              <li><%= message %></li>
+                            <% end %>
+                          </ul>
+                        </div>
+                      <% end %>
+                    </div>
+                    <div class="form__actions">
+                      <%= f.submit "コメントを更新",
+                                   class: "form__submit" %>
+                    </div>
+                  <% end %>
+                </details>
+                <%= button_to "削除",
+                              team_project_task_comment_path(
+                                team,
+                                project,
+                                task,
+                                comment
+                              ),
+                              method: :delete,
+                              class: "comment__delete-button",
+                              form: {
+                                data: {
+                                  turbo_confirm: "このコメントを削除しますか？"
+                                }
+                              } %>
+              </div>
+            <% end %>
+          </header>
+          <div class="comment__body">
+            <%= simple_format(comment.body) %>
+          </div>
+        </article>
+      <% end %>
+    </div>
+  <% else %>
+    <p class="comment__empty">
+      コメントはまだありません。
+    </p>
+  <% end %>
+  <% if policy(new_comment).create? %>
+    <div class="comment-form">
+      <h3 class="comment-form__title">コメントを投稿</h3>
+      <%= form_with model: [
+            team,
+            project,
+            task,
+            new_comment
+          ],
+          class: "form",
+          html: { novalidate: true } do |f| %>
+        <div class="form__group">
+          <%= f.label :body,
+                      "コメント",
+                      class: "form__label" %>
+          <%= f.text_area :body,
+                          class: "form__input",
+                          rows: 4,
+                          maxlength: 1000,
+                          required: true,
+                          placeholder: "コメントを入力してください。",
+                          data: {
+                            comment_validation_target: (
+                              "errorField" if new_comment.errors.any?
+                            )
+                          } %>
+          <p class="form__hint">
+            1,000文字以内で入力してください。
+          </p>
+          <% if new_comment.errors.any? %>
+            <div class="form__error">
+              <ul>
+                <% new_comment.errors.full_messages.each do |message| %>
+                  <li><%= message %></li>
+                <% end %>
+              </ul>
+            </div>
+          <% end %>
+        </div>
+        <div class="form__actions">
+          <%= f.submit "コメントを投稿",
+                       class: "form__submit" %>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+</section>
