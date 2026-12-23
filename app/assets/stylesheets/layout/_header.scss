@@ -263,28 +263,8 @@
   white-space: nowrap;
 }
 
-// チームへの招待
-.header__invitation-link {
-  display: block;
-  padding: space("sm") space("md");
-  color: color("text-main");
-  @include font-set("sm", 1.5, 0);
-  text-decoration: none;
-  white-space: nowrap;
-  border-radius: radius("sm");
-}
-
-.header__invitation-link:hover,
-.header__invitation-link:focus-visible {
-  background-color: color("bg-sub");
-}
-
-// ログアウト
-.header__logout-form {
-  margin: 0;
-}
-
-.header__logout-button {
+// ユーザーメニュー項目
+.header__user-menu-item {
   display: block;
   width: 100%;
   padding: space("sm") space("md");
@@ -294,11 +274,17 @@
   border-radius: radius("sm");
   @include font-set("sm", 1.5, 0);
   text-align: left;
+  text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
 }
 
-.header__logout-button:hover,
-.header__logout-button:focus-visible {
+.header__user-menu-item:hover,
+.header__user-menu-item:focus-visible {
   background-color: color("bg-sub");
+}
+
+// ログアウト
+.header__logout-form {
+  margin: 0;
 }

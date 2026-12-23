@@ -26,7 +26,7 @@ RSpec.describe "Users::Registrations", type: :request do
 
   describe "PATCH /users" do
     context "名前の変更" do
-      it "名前の変更に成功すること" do
+      it "名前の変更に成功し、プロフィール設定画面にリダイレクトすること" do
         patch user_registration_path,
               params: {
                 user: {
@@ -35,8 +35,18 @@ RSpec.describe "Users::Registrations", type: :request do
                 }
               }
 
-        expect(response).to redirect_to("/")
+        expect(response).to redirect_to(edit_user_registration_path)
+        expect(response).to have_http_status(:see_other)
+        expect(flash[:notice]).to be_present
         expect(user.reload.name).to eq("変更後の名前")
+
+        flash_message = flash[:notice]
+
+        follow_redirect!
+
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include("プロフィール設定")
+        expect(response.body).to include(flash_message)
       end
     end
 
@@ -55,7 +65,7 @@ RSpec.describe "Users::Registrations", type: :request do
 
         user.reload
 
-        expect(response).to redirect_to("/")
+        expect(response).to redirect_to(edit_user_registration_path)
         expect(user.email).to eq(old_email)
         expect(user.unconfirmed_email).to eq(new_email)
         expect(ActionMailer::Base.deliveries.size).to eq(1)
@@ -97,7 +107,7 @@ RSpec.describe "Users::Registrations", type: :request do
                 }
               }
 
-        expect(response).to redirect_to("/")
+        expect(response).to redirect_to(edit_user_registration_path)
         expect(user.reload.valid_password?("newpassword123")).to be(true)
         expect(user.valid_password?("password123")).to be(false)
       end

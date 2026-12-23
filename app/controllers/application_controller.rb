@@ -4,8 +4,7 @@ class ApplicationController < ActionController::Base
   layout :layout_by_resource
 
   before_action :configure_permitted_parameters, if: :devise_controller?
-  before_action :set_header_team_memberships,
-                if: -> { user_signed_in? && !devise_controller? }
+  before_action :set_header_team_memberships, if: :user_signed_in?
 
   rescue_from Pundit::NotAuthorizedError, with: :user_not_authorized
 

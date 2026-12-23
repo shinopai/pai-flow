@@ -86,14 +86,17 @@
               <%= current_user.email %>
             </p>
           </div>
+          <%= link_to "プロフィール設定",
+              edit_user_registration_path,
+              class: "header__user-menu-item" %>
           <%= link_to "チームへの招待",
               invitations_path,
-              class: "header__invitation-link" %>
+              class: "header__user-menu-item" %>
           <%= button_to "ログアウト",
               destroy_user_session_path,
               method: :delete,
               form_class: "header__logout-form",
-              class: "header__logout-button" %>
+              class: "header__user-menu-item" %>
         </div>
       </div>
     </div>
