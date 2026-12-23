@@ -1,0 +1,176 @@
+<% content_for :title, "検索結果 | PaiFlow" %>
+<section class="search-results">
+  <header class="search-results__header">
+    <div class="search-results__heading">
+      <p class="search-results__eyebrow">SEARCH</p>
+      <h1 class="search-results__title">検索結果</h1>
+      <p class="search-results__description">
+        <%= @team.name %> の検索結果を表示しています。
+      </p>
+    </div>
+    <div class="search-results__summary u-flex">
+      <span class="search-results__type">
+        <%= @search_type == "projects" ? "プロジェクト" : "タスク・サブタスク" %>
+      </span>
+      <% if @keyword.present? %>
+        <span class="search-results__count">
+          全 <%= @total_count %> 件
+        </span>
+      <% end %>
+    </div>
+  </header>
+  <% if @keyword.blank? %>
+    <div class="search-results__empty">
+      <p class="search-results__empty-title">
+        キーワードを入力してください。
+      </p>
+      <p class="search-results__empty-description">
+        ヘッダーの検索欄からキーワードを入力してください。
+      </p>
+    </div>
+  <% elsif @results.any? %>
+    <div class="search-results__items u-flex u-flex-column">
+      <% @results.each do |result| %>
+        <article class="search-results__item">
+          <% if @search_type == "projects" %>
+            <div class="search-results__item-header u-flex">
+              <span class="search-results__badge search-results__badge--project">
+                プロジェクト
+              </span>
+              <span class="search-results__status">
+                <%= result.status %>
+              </span>
+            </div>
+            <h2 class="search-results__name">
+              <%= link_to result.name,
+                          team_project_path(@team, result),
+                          class: "search-results__name-link" %>
+            </h2>
+            <div class="search-results__meta u-flex">
+              <div class="search-results__meta-item">
+                <span class="search-results__meta-label">担当者</span>
+                <span class="search-results__meta-value">
+                  <%= result.assignee_membership&.user&.name || "未設定" %>
+                </span>
+              </div>
+              <div class="search-results__meta-item">
+                <span class="search-results__meta-label">期限</span>
+                <span class="search-results__meta-value">
+                  <%= result.due_date&.strftime("%Y/%m/%d") || "未設定" %>
+                </span>
+              </div>
+            </div>
+          <% else %>
+            <div class="search-results__item-header u-flex">
+              <% if result.parent_task.present? %>
+                <span class="search-results__badge search-results__badge--subtask">
+                  サブタスク
+                </span>
+              <% else %>
+                <span class="search-results__badge search-results__badge--task">
+                  タスク
+                </span>
+              <% end %>
+              <span class="search-results__status">
+                <%= {
+                  "not_started" => "未着手",
+                  "in_progress" => "進行中",
+                  "completed" => "完了"
+                }.fetch(result.status) %>
+              </span>
+            </div>
+            <h2 class="search-results__name">
+              <%= link_to result.title,
+                          team_project_task_path(@team, result.project, result),
+                          class: "search-results__name-link" %>
+            </h2>
+            <% if result.parent_task.present? %>
+              <p class="search-results__context">
+                親タスク：
+                <%= link_to result.parent_task.title,
+                            team_project_task_path(
+                              @team,
+                              result.project,
+                              result.parent_task
+                            ),
+                            class: "search-results__context-link" %>
+              </p>
+            <% end %>
+            <p class="search-results__context">
+              プロジェクト：
+              <%= link_to result.project.name,
+                          team_project_path(@team, result.project),
+                          class: "search-results__context-link" %>
+            </p>
+            <div class="search-results__meta u-flex">
+              <div class="search-results__meta-item">
+                <span class="search-results__meta-label">優先度</span>
+                <span class="search-results__meta-value">
+                  <%= {
+                    "high" => "高",
+                    "medium" => "中",
+                    "low" => "低"
+                  }.fetch(result.priority) %>
+                </span>
+              </div>
+              <div class="search-results__meta-item">
+                <span class="search-results__meta-label">担当者</span>
+                <span class="search-results__meta-value">
+                  <%= result.assignee_membership&.user&.name || "未設定" %>
+                </span>
+              </div>
+              <div class="search-results__meta-item">
+                <span class="search-results__meta-label">期限</span>
+                <span class="search-results__meta-value">
+                  <%= result.due_date&.strftime("%Y/%m/%d") || "未設定" %>
+                  <% if result.overdue? %>
+                    <span class="search-results__overdue">
+                      （期限超過）
+                    </span>
+                  <% end %>
+                </span>
+              </div>
+            </div>
+          <% end %>
+        </article>
+      <% end %>
+    </div>
+    <% if @total_pages > 1 %>
+      <nav class="search-results__pagination u-flex"
+           aria-label="ページネーション">
+        <% if @current_page > 1 %>
+          <%= link_to "前へ",
+                      team_search_path(
+                        @team,
+                        request.query_parameters.merge(
+                          page: @current_page - 1
+                        )
+                      ),
+                      class: "search-results__page-link" %>
+        <% end %>
+        <span class="search-results__page-info">
+          <%= @current_page %> / <%= @total_pages %> ページ
+        </span>
+        <% if @current_page < @total_pages %>
+          <%= link_to "次へ",
+                      team_search_path(
+                        @team,
+                        request.query_parameters.merge(
+                          page: @current_page + 1
+                        )
+                      ),
+                      class: "search-results__page-link" %>
+        <% end %>
+      </nav>
+    <% end %>
+  <% else %>
+    <div class="search-results__empty">
+      <p class="search-results__empty-title">
+        検索結果が見つかりませんでした。
+      </p>
+      <p class="search-results__empty-description">
+        キーワードを変更して、もう一度検索してください。
+      </p>
+    </div>
+  <% end %>
+</section>

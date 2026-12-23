@@ -21,7 +21,7 @@ Rails.application.routes.draw do
         as: :edit_user_registration
 
     patch "/users",
-         to: "users/registrations#update"
+          to: "users/registrations#update"
   end
 
   patch "/users/task_display_preferences",
@@ -58,9 +58,9 @@ Rails.application.routes.draw do
            to: "invitations#destroy",
            as: :invitation
 
-    get "tasks/search",
-        to: "tasks#search",
-        as: :search_tasks
+    get "search",
+        to: "searches#index",
+        as: :search
 
     get "archived_projects",
         to: "projects#archived",
