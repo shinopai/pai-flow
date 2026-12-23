@@ -3,8 +3,12 @@
     <%# 左カラム：チーム切り替え・プロジェクト作成 %>
     <div class="header__left u-flex">
       <div class="header__team-switcher">
-        <button type="button" class="header__team-button">
-          チーム切り替え
+        <button
+          type="button"
+          class="header__team-button"
+          aria-label="チームを切り替える"
+        >
+          <%= current_team_membership&.team&.name || "チームを選択" %>
         </button>
         <div class="header__team-menu-items">
           <% if @header_team_memberships.present? %>
@@ -36,42 +40,62 @@
         </div>
       <% end %>
     </div>
-    <%# 中央カラム：検索 %>
+    <%# 中央カラム：チーム内検索 %>
     <div class="header__center u-flex">
-      <div class="header__search" role="search">
-        <input
-          type="search"
-          class="header__search-input"
-          placeholder="検索"
-          aria-label="チーム内を検索"
-        >
+      <% if current_team_membership.present? %>
+        <div class="header__search" role="search">
+          <%= form_with(
+                url: team_search_path(current_team_membership.team),
+                method: :get,
+                class: "header__search-form u-flex"
+              ) do %>
+            <%= select_tag :type,
+                options_for_select(
+                  [
+                    ["プロジェクト", "projects"],
+                    ["タスク・サブタスク", "tasks"]
+                  ],
+                  params[:type].presence || "projects"
+                ),
+                class: "header__search-type",
+                aria: { label: "検索対象" } %>
+            <%= search_field_tag :keyword,
+                params[:keyword],
+                class: "header__search-input",
+                placeholder: "キーワードを入力",
+                aria: { label: "検索キーワード" } %>
+            <%= button_tag "検索",
+                type: :submit,
+                class: "header__search-button" %>
+          <% end %>
         </div>
-      </div>
-      <%# 右カラム：ユーザーメニュー %>
-      <div class="header__right u-flex">
-        <div class="header__user-menu">
-          <button type="button" class="header__user-button u-flex">
-            ユーザーメニュー
-          </button>
-          <div class="header__user-menu-items">
-            <div class="header__user-info">
-              <p class="header__user-name">
-                <%= current_user.name %>
-              </p>
-              <p class="header__user-email">
-                <%= current_user.email %>
-              </p>
-            </div>
-            <%= link_to "チームへの招待",
+      <% end %>
+    </div>
+    <%# 右カラム：ユーザーメニュー %>
+    <div class="header__right u-flex">
+      <div class="header__user-menu">
+        <button type="button" class="header__user-button u-flex">
+          ユーザーメニュー
+        </button>
+        <div class="header__user-menu-items">
+          <div class="header__user-info">
+            <p class="header__user-name">
+              <%= current_user.name %>
+            </p>
+            <p class="header__user-email">
+              <%= current_user.email %>
+            </p>
+          </div>
+          <%= link_to "チームへの招待",
               invitations_path,
               class: "header__invitation-link" %>
-            <%= button_to "ログアウト",
+          <%= button_to "ログアウト",
               destroy_user_session_path,
               method: :delete,
               form_class: "header__logout-form",
               class: "header__logout-button" %>
-          </div>
         </div>
       </div>
     </div>
-  </header>
+  </div>
+</header>
