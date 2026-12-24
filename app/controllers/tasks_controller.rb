@@ -56,6 +56,13 @@ class TasksController < ApplicationController
       start_date: @calendar_start_date,
       end_date: @calendar_end_date
     )
+
+    @month_has_tasks = @calendar_tasks_by_date.any? do |date, tasks|
+      date.between?(
+        @month.beginning_of_month,
+        @month.end_of_month
+      ) && tasks.any?
+    end
   end
 
   def update_due_date

@@ -1,4 +1,11 @@
 <% content_for :title, "プロジェクト一覧 | PaiFlow" %>
+<% has_active_filters = %i[
+  keyword
+  status
+  assignee_id
+  due_date_from
+  due_date_to
+].any? { |key| @search_conditions[key].to_s.strip.present? } %>
 <section class="project-list">
   <header class="project-list__header">
     <div class="project-list__heading">
@@ -14,8 +21,7 @@
       </span>
       <%= link_to "アーカイブ済みプロジェクト",
                   team_archived_projects_path(@team),
-                  class: "project-list__archive-link
-" %>
+                  class: "project-list__archive-link" %>
     </div>
   </header>
   <% if @search_error.present? %>
@@ -165,14 +171,23 @@
         <% end %>
       </nav>
     <% end %>
-  <% else %>
+  <% elsif @search_error.blank? %>
     <div class="project-list__empty">
-      <p class="project-list__empty-title">
-        プロジェクトはまだありません。
-      </p>
-      <p class="project-list__empty-description">
-        プロジェクトを作成すると、ここに一覧が表示されます。
-      </p>
+      <% if has_active_filters %>
+        <p class="project-list__empty-title">
+          条件に一致するプロジェクトはありません。
+        </p>
+        <p class="project-list__empty-description">
+          検索条件を変更するか、条件をリセットしてください。
+        </p>
+      <% else %>
+        <p class="project-list__empty-title">
+          プロジェクトはまだありません。
+        </p>
+        <p class="project-list__empty-description">
+          プロジェクトを作成すると、ここに一覧が表示されます。
+        </p>
+      <% end %>
     </div>
   <% end %>
 </section>

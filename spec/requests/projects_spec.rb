@@ -63,6 +63,61 @@ RSpec.describe "Projects", type: :request do
       end
     end
 
+    context "プロジェクトが存在しない場合" do
+      it "プロジェクトがまだないことを表示する" do
+        sign_in(owner)
+
+        get team_projects_path(team)
+
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include(
+          "プロジェクトはまだありません。"
+        )
+        expect(response.body).to include(
+          "プロジェクトを作成すると、ここに一覧が表示されます。"
+        )
+      end
+    end
+
+    context "検索結果が0件の場合" do
+      it "検索条件に一致するプロジェクトがないことを表示する" do
+        sign_in(owner)
+
+        get team_projects_path(team),
+            params: {
+              keyword: "該当しないプロジェクト"
+            }
+
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include(
+          "条件に一致するプロジェクトはありません。"
+        )
+        expect(response.body).not_to include(
+          "プロジェクトはまだありません。"
+        )
+      end
+    end
+
+    context "検索条件にエラーがある場合" do
+      it "空状態を表示せず検索エラーを表示する" do
+        sign_in(owner)
+
+        get team_projects_path(team),
+            params: {
+              due_date_from: "2027-01-01",
+              due_date_to: "2026-12-31"
+            }
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.body).not_to include(
+          "プロジェクトはまだありません。"
+        )
+        expect(response.body).not_to include(
+          "条件に一致するプロジェクトはありません。"
+        )
+      end
+    end
+
     context "チームに所属していない場合" do
       it "プロジェクト一覧を取得できず403を返す" do
         user = create(:user, confirmed_at: Time.current)
@@ -222,7 +277,6 @@ RSpec.describe "Projects", type: :request do
         end.not_to change(Project, :count)
 
         expect(response).to have_http_status(:unprocessable_content)
-
       end
 
       it "プロジェクト名が未送信の場合は作成せず、エラーを返す" do
@@ -238,7 +292,6 @@ RSpec.describe "Projects", type: :request do
         end.not_to change(Project, :count)
 
         expect(response).to have_http_status(:unprocessable_content)
-
       end
     end
 

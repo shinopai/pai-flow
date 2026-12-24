@@ -35,6 +35,11 @@
         "low" => "低"
       } %>
       <p class="task-kanban__status" data-kanban-status role="status" aria-live="polite"></p>
+      <% if @tasks.empty? %>
+        <div class="task-list__empty">
+          タスクはまだ登録されていません。
+        </div>
+      <% end %>
       <div class="task-kanban__board">
         <% statuses.each do |status, label| %>
           <section
@@ -94,7 +99,7 @@
                   </div>
                 </article>
               <% end %>
-              <% if @tasks_by_status.fetch(status, []).empty? %>
+              <% if @tasks.any? && @tasks_by_status.fetch(status, []).empty? %>
                 <p class="task-kanban__empty">
                   このステータスのタスクはありません。
                 </p>

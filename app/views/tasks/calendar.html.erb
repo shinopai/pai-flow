@@ -55,6 +55,11 @@
         data-calendar-status
         aria-live="polite"
       ></p>
+      <% unless @month_has_tasks %>
+        <div class="task-list__empty">
+          この月に期限が設定されたタスクはありません。
+        </div>
+      <% end %>
       <% weekdays = %w[日 月 火 水 木 金 土] %>
       <div class="task-calendar__weekdays">
         <% weekdays.each do |weekday| %>

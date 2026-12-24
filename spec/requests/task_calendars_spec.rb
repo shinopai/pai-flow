@@ -75,6 +75,57 @@ RSpec.describe "Task Calendars", type: :request do
         expect(response.body).to include("翌月")
       end
 
+      it "選択月に期限のあるタスクがない場合は空表示を行う" do
+        sign_in(owner)
+
+        get calendar_path
+
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include(
+          "この月に期限が設定されたタスクはありません。"
+        )
+      end
+
+      it "選択月に期限のあるタスクがある場合は空表示を行わない" do
+        task = create(
+          :task,
+          project: project,
+          created_by: owner,
+          title: "期限ありタスク",
+          due_date: Date.new(2026, 12, 15)
+        )
+
+        sign_in(owner)
+
+        get calendar_path
+
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include(task.title)
+        expect(response.body).not_to include(
+          "この月に期限が設定されたタスクはありません。"
+        )
+      end
+
+      it "隣接月だけに期限のあるタスクがある場合は空表示を行う" do
+  task = create(
+    :task,
+    project: project,
+    created_by: owner,
+    title: "翌月のタスク",
+    due_date: Date.new(2027, 1, 1)
+  )
+
+  sign_in(owner)
+
+  get calendar_path
+
+  expect(response).to have_http_status(:ok)
+  expect(response.body).to include(task.title)
+  expect(response.body).to include(
+    "この月に期限が設定されたタスクはありません。"
+  )
+end
+
       it "期限のあるタスクを該当日に表示する" do
         task = create(
           :task,

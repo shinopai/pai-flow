@@ -165,14 +165,40 @@ RSpec.describe "Task Kanban", type: :request do
         expect(response.body).to include("期限超過")
       end
 
-      it "タスクがない場合は空表示を行う" do
+      it "タスクがない場合はボード全体の空表示を行う" do
         sign_in(owner)
 
         get team_project_kanban_path(team, project)
 
         expect(response).to have_http_status(:ok)
         expect(response.body).to include(
+          "タスクはまだ登録されていません。"
+        )
+        expect(response.body).not_to include(
           "このステータスのタスクはありません。"
+        )
+      end
+
+      it "一部のステータスにタスクがない場合は列単位の空表示を行う" do
+        create(
+          :task,
+          project: project,
+          created_by: owner,
+          title: "未着手タスク",
+          status: "not_started"
+        )
+
+        sign_in(owner)
+
+        get team_project_kanban_path(team, project)
+
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include("未着手タスク")
+        expect(response.body).to include(
+          "このステータスのタスクはありません。"
+        )
+        expect(response.body).not_to include(
+          "タスクはまだ登録されていません。"
         )
       end
     end
