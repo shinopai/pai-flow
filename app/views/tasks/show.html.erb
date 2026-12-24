@@ -126,6 +126,19 @@
         <% end %>
       </div>
     <% end %>
+    <% if policy(@task).destroy? %>
+      <%= button_to(
+            @task.parent_task_id.present? ? "サブタスクを削除" : "タスクを削除",
+            team_project_task_path(@team, @project, @task),
+            method: :delete,
+            class: "task-detail__delete-button",
+            form: {
+              data: {
+                turbo_confirm: "「#{@task.title}」を完全に削除します。この操作は取り消せません。よろしいですか？"
+              }
+            }
+          ) %>
+    <% end %>
   </section>
   <% unless @task.parent_task_id.present? %>
     <section class="task-detail__section">
@@ -249,7 +262,7 @@
                               class: "task-detail__delete-button",
                               form: {
                                 data: {
-                                  turbo_confirm: "このサブタスクを削除しますか？この操作は取り消せません。"
+                                  turbo_confirm: "「#{subtask.title}」を完全に削除します。この操作は取り消せません。よろしいですか？"
                                 }
                               } %>
               <% end %>

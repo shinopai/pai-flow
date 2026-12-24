@@ -29,24 +29,22 @@
                         }
                       } %>
       <% end %>
-      <% if @project.archived_at.present? %>
-        <% if policy(@project).restore? %>
-          <%= button_to "復元",
-                        restore_team_project_path(@team, @project),
-                        method: :patch,
-                        class: "project-detail__restore-button" %>
-        <% end %>
-        <% if policy(@project).destroy? %>
-          <%= button_to "削除",
-                        team_project_path(@team, @project),
-                        method: :delete,
-                        class: "project-detail__delete-button",
-                        form: {
-                          data: {
-                            turbo_confirm: "このプロジェクトを完全に削除しますか？関連するタスク・サブタスク・コメントも削除されます。"
-                          }
-                        } %>
-        <% end %>
+      <% if @project.archived_at.present? && policy(@project).restore? %>
+        <%= button_to "復元",
+                      restore_team_project_path(@team, @project),
+                      method: :patch,
+                      class: "project-detail__restore-button" %>
+      <% end %>
+      <% if policy(@project).destroy? %>
+        <%= button_to "削除",
+                      team_project_path(@team, @project),
+                      method: :delete,
+                      class: "project-detail__delete-button",
+                      form: {
+                        data: {
+                          turbo_confirm: "「#{@project.name}」を完全に削除します。\nこの操作は取り消せません。\n関連するタスク・サブタスク・コメントも削除されます。よろしいですか？"
+                        }
+                      } %>
       <% end %>
     </div>
   </header>
