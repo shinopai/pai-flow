@@ -1,6 +1,10 @@
 import { Controller } from '@hotwired/stimulus';
 
 export default class extends Controller {
+	static values = {
+		canManage: Boolean,
+	};
+
 	connect() {
 		this.selectedTask = null;
 		this.draggedTask = null;
@@ -13,6 +17,7 @@ export default class extends Controller {
 	}
 
 	click(event) {
+		if (!this.canManageValue) return;
 		if (this.lastPointerType !== 'touch') return;
 
 		const task = event.target.closest('.task-calendar__task');
@@ -38,6 +43,11 @@ export default class extends Controller {
 	}
 
 	dragStart(event) {
+		if (!this.canManageValue) {
+			event.preventDefault();
+			return;
+		}
+
 		const task = event.target.closest('.task-calendar__task');
 
 		if (!task) return;
@@ -48,6 +58,8 @@ export default class extends Controller {
 	}
 
 	dragOver(event) {
+		if (!this.canManageValue) return;
+
 		const day = event.target.closest('.task-calendar__day');
 
 		if (!day || !this.draggedTask) return;
@@ -60,6 +72,8 @@ export default class extends Controller {
 	}
 
 	drop(event) {
+		if (!this.canManageValue) return;
+
 		const day = event.target.closest('.task-calendar__day');
 
 		if (!day || !this.draggedTask) return;
@@ -76,6 +90,8 @@ export default class extends Controller {
 	}
 
 	selectTask(task) {
+		if (!this.canManageValue) return;
+
 		this.clearSelection();
 
 		this.selectedTask = task;
@@ -85,6 +101,7 @@ export default class extends Controller {
 	}
 
 	async moveTask(task, day) {
+		if (!this.canManageValue) return;
 		if (this.moving || !task || !day) return;
 
 		const dueDate = day.dataset.date;

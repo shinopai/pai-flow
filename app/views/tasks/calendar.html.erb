@@ -1,4 +1,5 @@
 <% content_for :title, "カレンダー | PaiFlow" %>
+<% can_manage = policy(@project).update? %>
 <div
   data-controller="task-view"
   data-task-view-preferences-url-value="<%= user_task_display_preferences_path %>"
@@ -8,6 +9,7 @@
     <div
       class="task-calendar"
       data-controller="calendar"
+      data-calendar-can-manage-value="<%= can_manage %>"
       data-action="
         pointerdown->calendar#pointerDown
       click->calendar#click
@@ -79,7 +81,7 @@
               <% day_tasks.each do |task| %>
                 <%= link_to team_project_task_path(@team, @project, task),
                             class: "task-calendar__task",
-                            draggable: true,
+                            draggable: can_manage,
                             data: {
                               task_id: task.id,
                               update_url: team_project_update_task_due_date_path(
