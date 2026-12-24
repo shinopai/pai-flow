@@ -1,4 +1,5 @@
 <% content_for :title, "カンバン | PaiFlow" %>
+<% can_create_task = policy(@project.tasks.build).create? %>
 <div
   data-controller="task-view"
   data-task-view-preferences-url-value="<%= user_task_display_preferences_path %>"
@@ -19,6 +20,12 @@
             <%= @project.name %>
           </p>
         </div>
+        <% if can_create_task %>
+          <%= link_to "＋ タスクを作成",
+                      new_team_project_task_path(@team, @project),
+                      class: "task-kanban__back-link",
+                      data: { turbo_frame: "_top" } %>
+        <% end %>
         <%= link_to "プロジェクト詳細に戻る",
                     team_project_path(@team, @project),
                     class: "task-kanban__back-link",
