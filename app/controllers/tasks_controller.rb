@@ -6,7 +6,7 @@ class TasksController < ApplicationController
   before_action :authenticate_user!
   before_action :set_team
   # rubocop:disable-next Rails/LexicallyScopedActionFilter
-  before_action :set_project, except: :search
+  before_action :set_project, except: %i[search my_tasks]
   before_action :set_task, only: %i[
     show
     update
@@ -26,6 +26,28 @@ class TasksController < ApplicationController
       project: @project,
       sort_by: @sort_by
     )
+  end
+
+  def my_tasks
+    authorize @team, :show?
+
+    membership = @team.team_memberships.active.find_by!(user: current_user)
+
+    @tasks = Task.joins(:project)
+                 .where(projects: { team_id: @team.id, archived_at: nil })
+                 .where(assignee_membership_id: membership.id)
+                 .includes(:project, :parent_task)
+                 .order(
+                   Arel.sql(
+                     "CASE " \
+                     "WHEN tasks.due_date < CURRENT_DATE " \
+                     "AND tasks.status != 'completed' THEN 0 " \
+                     "WHEN tasks.due_date IS NULL THEN 2 " \
+                     "ELSE 1 END"
+                   ),
+                   due_date: :asc,
+                   id: :asc
+                 )
   end
 
   def kanban
@@ -68,9 +90,7 @@ class TasksController < ApplicationController
   def update_due_date
     authorize @task, :update?
 
-    unless params.key?(:due_date)
-      raise ActionController::ParameterMissing, :due_date
-    end
+    raise ActionController::ParameterMissing, :due_date unless params.key?(:due_date)
 
     Tasks::UpdateService.call(
       task: @task,

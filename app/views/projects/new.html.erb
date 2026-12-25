@@ -40,5 +40,8 @@
     <div class="form__actions">
       <%= f.submit "プロジェクトを作成", class: "form__submit" %>
     </div>
+    <%= link_to "キャンセル",
+                team_projects_path(@team),
+                class: "task-form__cancel" %>
   <% end %>
 </section>

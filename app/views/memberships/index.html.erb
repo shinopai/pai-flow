@@ -7,9 +7,14 @@
         <%= @team.name %> のメンバーを管理します。
       </p>
     </div>
-    <%= link_to "退出済みメンバーの履歴",
-                history_team_members_path(@team),
-                class: "member-management__history-link" %>
+    <div>
+      <%= link_to "退出済みメンバーの履歴",
+                  history_team_members_path(@team),
+                  class: "member-management__history-link" %>
+      <%= link_to "チームダッシュボードに戻る",
+                  team_path(@team),
+                  class: "task-detail__back-link" %>
+    </div>
   </header>
   <section class="member-management__section">
     <h2 class="member-management__section-title">
@@ -63,12 +68,12 @@
   <% end %>
 </section>
 <% current_membership = @memberships.find do |membership|
-       membership.user_id == current_user.id
-     end %>
+         membership.user_id == current_user.id
+       end %>
 <% if current_membership&.role == "owner" %>
   <% transferable_memberships = @memberships.select do |membership|
-         membership.role == "member"
-       end %>
+           membership.role == "member"
+         end %>
   <section class="member-management__ownership">
     <h2 class="member-management__ownership-title">Owner権限の移譲</h2>
     <p class="member-management__ownership-description">
@@ -87,16 +92,16 @@
                          "移譲先のメンバー",
                          class: "member-management__ownership-label" %>
         <%= form.select :membership_id,
-                options_for_select(
-                  transferable_memberships.map { |membership|
-                    [
-                      "#{membership.user.name}（#{membership.user.email}）",
-                      membership.id
-                    ]
-                  }
-                ),
-                { include_blank: "移譲先を選択してください" },
-                class: "form__input" %>
+                          options_for_select(
+                            transferable_memberships.map { |membership|
+                              [
+                                "#{membership.user.name}（#{membership.user.email}）",
+                                membership.id
+                              ]
+                            }
+                          ),
+                          { include_blank: "移譲先を選択してください" },
+                          class: "form__input" %>
         <%= form.submit "Owner権限を移譲する",
                           class: "member-management__ownership-submit" %>
       <% end %>

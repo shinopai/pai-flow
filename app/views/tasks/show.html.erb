@@ -150,7 +150,9 @@
           <% @task.subtasks.each do |subtask| %>
             <article class="task-detail__subtask">
               <h3 class="task-detail__subheading">
-                <%= subtask.title %>
+                <%= link_to subtask.title,
+                            team_project_task_path(@team, @project, subtask),
+                            class: "task-detail__back-link" %>
               </h3>
               <dl class="task-detail__info">
                 <div>
@@ -342,7 +344,7 @@
     </section>
   <% end %>
   <%= render "comments/comments",
-           team: @team,
-           project: @project,
-           task: @task %>
+             team: @team,
+             project: @project,
+             task: @task %>
 </div>

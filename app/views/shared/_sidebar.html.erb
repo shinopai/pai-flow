@@ -1,42 +1,100 @@
-<aside class="sidebar">
-  <nav class="sidebar__nav u-flex-column" aria-label="メインナビゲーション">
-
-    <%# ダッシュボード %>
-    <div class="sidebar__section">
-      <ul class="sidebar__list">
-        <li class="sidebar__item">
-          <%= link_to "#", class: "sidebar__link" do %>
-            <span class="sidebar__link-text">ダッシュボード</span>
+<% if current_team_membership.present? %>
+  <% sidebar_team = current_team_membership.team %>
+  <% sidebar_projects = sidebar_team.projects
+                                    .where(archived_at: nil)
+                                    .order(updated_at: :desc)
+                                    .limit(5) %>
+  <% sidebar_tasks = Task.joins(:project)
+                         .where(
+                           projects: {
+                             team_id: sidebar_team.id,
+                             archived_at: nil
+                           }
+                         )
+                         .where(
+                           assignee_membership_id: current_team_membership.id
+                         )
+                         .where.not(status: "completed")
+                         .includes(:project)
+                         .order(
+                           Arel.sql(
+                             "CASE " \
+                             "WHEN tasks.due_date < CURRENT_DATE THEN 0 " \
+                             "WHEN tasks.due_date IS NULL THEN 2 " \
+                             "ELSE 1 END"
+                           ),
+                           due_date: :asc,
+                           id: :asc
+                         )
+                         .limit(5) %>
+  <aside class="sidebar">
+    <nav class="sidebar__nav u-flex u-flex-column">
+      <section class="sidebar__section">
+        <ul class="sidebar__list u-flex u-flex-column">
+          <li class="sidebar__item">
+            <%= link_to team_path(sidebar_team),
+                      class: "sidebar__link" do %>
+              <span class="sidebar__link-text">ダッシュボード</span>
+            <% end %>
+          </li>
+        </ul>
+      </section>
+      <section class="sidebar__section">
+        <h2 class="sidebar__heading">プロジェクト</h2>
+        <ul class="sidebar__list u-flex u-flex-column">
+          <% sidebar_projects.each do |project| %>
+            <li class="sidebar__item">
+              <%= link_to team_project_path(sidebar_team, project),
+                        class: "sidebar__link" do %>
+                <span class="sidebar__link-text">
+                  <%= project.name %>
+                </span>
+              <% end %>
+            </li>
           <% end %>
-        </li>
-      </ul>
-    </div>
-
-    <%# プロジェクト %>
-    <div class="sidebar__section">
-      <h2 class="sidebar__heading">プロジェクト</h2>
-
-      <ul class="sidebar__list">
-        <li class="sidebar__item">
-          <%= link_to "#", class: "sidebar__link" do %>
-            <span class="sidebar__link-text">プロジェクト名</span>
+          <% if sidebar_projects.empty? %>
+            <li class="sidebar__item">
+              <span class="sidebar__empty">プロジェクトはありません</span>
+            </li>
           <% end %>
-        </li>
-      </ul>
-    </div>
-
-    <%# マイタスク %>
-    <div class="sidebar__section">
-      <h2 class="sidebar__heading">マイタスク</h2>
-
-      <ul class="sidebar__list">
-        <li class="sidebar__item">
-          <%= link_to "#", class: "sidebar__link" do %>
-            <span class="sidebar__link-text">タスク名</span>
+          <li class="sidebar__item">
+            <%= link_to "すべてのプロジェクトを見る",
+                      team_projects_path(sidebar_team),
+                      class: "sidebar__link sidebar__link--all" %>
+          </li>
+        </ul>
+      </section>
+      <section class="sidebar__section">
+        <h2 class="sidebar__heading">マイタスク</h2>
+        <ul class="sidebar__list u-flex u-flex-column">
+          <% sidebar_tasks.each do |task| %>
+            <li class="sidebar__item">
+              <%= link_to team_project_task_path(
+                          sidebar_team,
+                          task.project,
+                          task
+                        ),
+                        class: "sidebar__link" do %>
+                <span class="sidebar__link-text">
+                  <%= task.title %>
+                </span>
+              <% end %>
+            </li>
           <% end %>
-        </li>
-      </ul>
-    </div>
-
-  </nav>
-</aside>
+          <% if sidebar_tasks.empty? %>
+            <li class="sidebar__item">
+              <span class="sidebar__empty">
+                未完了のタスクはありません
+              </span>
+            </li>
+          <% end %>
+          <li class="sidebar__item">
+            <%= link_to "すべてのタスクを見る",
+                      team_my_tasks_path(sidebar_team),
+                      class: "sidebar__link sidebar__link--all" %>
+          </li>
+        </ul>
+      </section>
+    </nav>
+  </aside>
+<% end %>

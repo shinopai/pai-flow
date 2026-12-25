@@ -14,11 +14,11 @@
                   class: "team-dashboard__settings-link" %>
       <% if policy(@team).update? %>
         <%= link_to "チーム設定",
-              edit_team_path(@team),
-              class: "team-dashboard__settings-link" %>
+                    edit_team_path(@team),
+                    class: "team-dashboard__settings-link" %>
         <%= link_to "招待管理",
-              team_invitations_path(@team),
-              class: "team-dashboard__settings-link" %>
+                    team_invitations_path(@team),
+                    class: "team-dashboard__settings-link" %>
       <% end %>
     </div>
   </header>
@@ -31,14 +31,9 @@
             期限が近いタスクと期限超過のタスク
           </p>
         </div>
-        <% if @dashboard_data[:tasks].any? %>
-          <%= link_to "すべて見る",
-                      team_project_tasks_path(
-                        @team,
-                        @dashboard_data[:tasks].first.project
-                      ),
-                      class: "team-dashboard__more-link" %>
-        <% end %>
+        <%= link_to "すべて見る",
+                    team_my_tasks_path(@team),
+                    class: "team-dashboard__more-link" %>
       </div>
       <% if @dashboard_data[:tasks].any? %>
         <ul class="team-dashboard__task-list">

@@ -1,0 +1,63 @@
+<% content_for :title, "マイタスク | PaiFlow" %>
+<div class="task-list">
+  <header class="task-list__header">
+    <div>
+      <h1 class="task-list__title">マイタスク</h1>
+      <p class="task-list__project-name">
+        <%= @team.name %>
+      </p>
+    </div>
+    <div class="task-list__header-actions u-flex">
+      <%= link_to "ダッシュボードに戻る",
+                  team_path(@team),
+                  class: "task-list__back-link" %>
+    </div>
+  </header>
+  <% if @tasks.any? %>
+    <ol class="task-list__items">
+      <% @tasks.each do |task| %>
+        <li class="task-list__item">
+          <div class="task-list__main">
+            <%= link_to task.title,
+                        team_project_task_path(@team, task.project, task),
+                        class: "task-list__name" %>
+            <span class="task-list__status">
+              <%= {
+                "not_started" => "未着手",
+                "in_progress" => "進行中",
+                "completed" => "完了"
+              }.fetch(task.status) %>
+            </span>
+          </div>
+          <div class="task-list__metadata">
+            <span>
+              プロジェクト：
+              <%= task.project.name %>
+            </span>
+            <span>
+              担当者：
+              <%= task.assignee_membership&.user&.name || "未設定" %>
+            </span>
+            <span class="<%= "is-overdue" if task.overdue? %>">
+              期限：
+              <%= task.due_date ? l(task.due_date, format: :default) : "未設定" %>
+              <%= "（期限超過）" if task.overdue? %>
+            </span>
+            <span>
+              優先度：
+              <%= {
+                "high" => "高",
+                "medium" => "中",
+                "low" => "低"
+              }.fetch(task.priority) %>
+            </span>
+          </div>
+        </li>
+      <% end %>
+    </ol>
+  <% else %>
+    <p class="task-list__empty">
+      担当しているタスクはありません。
+    </p>
+  <% end %>
+</div>
