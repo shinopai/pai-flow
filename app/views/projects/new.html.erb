@@ -8,35 +8,45 @@
   <%= form_with model: [@team, @project],
                 class: "form u-flex-column",
                 html: { novalidate: true } do |f| %>
-    <div class="form__group">
-      <%= f.label :name, "プロジェクト名", class: "form__label" %>
+    <%= render layout: "shared/form_field",
+               locals: {
+                 form: f,
+                 attribute: :name,
+                 label: "プロジェクト名",
+                 errors: @project.errors.full_messages_for(:name),
+                 hint: nil
+               } do %>
       <%= f.text_field :name,
                        class: "form__input",
                        autofocus: true,
                        placeholder: "プロジェクト名を入力してください" %>
-      <% @project.errors.full_messages_for(:name).each do |message| %>
-        <p class="form__error"><%= message %></p>
-      <% end %>
-    </div>
-    <div class="form__group">
-      <%= f.label :description, "説明（任意）", class: "form__label" %>
+    <% end %>
+    <%= render layout: "shared/form_field",
+               locals: {
+                 form: f,
+                 attribute: :description,
+                 label: "説明（任意）",
+                 errors: @project.errors.full_messages_for(:description),
+                 hint: nil
+               } do %>
       <%= f.text_area :description,
                       class: "form__input",
                       placeholder: "プロジェクトの説明を入力してください" %>
-      <% @project.errors.full_messages_for(:description).each do |message| %>
-        <p class="form__error"><%= message %></p>
-      <% end %>
-    </div>
-    <div class="form__group">
-      <%= f.label :due_date, "期限（任意）", class: "form__label" %>
+    <% end %>
+    <%= render layout: "shared/form_field",
+               locals: {
+                 form: f,
+                 attribute: :due_date,
+                 label: "期限（任意）",
+                 errors: @project.errors.full_messages_for(:due_date),
+                 hint: nil
+               } do %>
       <%= f.date_field :due_date, class: "form__input" %>
-      <% @project.errors.full_messages_for(:due_date).each do |message| %>
-        <p class="form__error"><%= message %></p>
-      <% end %>
-    </div>
+    <% end %>
     <% @project.errors.full_messages_for(:assignee_membership).each do |message| %>
       <p class="form__error"><%= message %></p>
     <% end %>
+    <%= render "shared/form_errors", object: @project %>
     <div class="form__actions">
       <%= f.submit "プロジェクトを作成", class: "form__submit" %>
     </div>

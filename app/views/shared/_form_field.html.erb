@@ -1,0 +1,10 @@
+<div class="form__group">
+  <%= form.label attribute, label, class: "form__label" %>
+  <%= yield %>
+  <% errors.each do |message| %>
+    <p class="form__error"><%= message %></p>
+  <% end %>
+  <% if hint.present? %>
+    <p class="form__hint"><%= hint %></p>
+  <% end %>
+</div>

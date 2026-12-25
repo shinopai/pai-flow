@@ -7,34 +7,49 @@
   <%= form_with model: [@team, @project],
                 class: "form u-flex-column",
                 html: { novalidate: true } do |f| %>
-    <div class="form__group">
-      <%= f.label :name, "プロジェクト名", class: "form__label" %>
+    <%= render layout: "shared/form_field",
+               locals: {
+                 form: f,
+                 attribute: :name,
+                 label: "プロジェクト名",
+                 errors: @project.errors.full_messages_for(:name),
+                 hint: nil
+               } do %>
       <%= f.text_field :name,
                        class: "form__input",
                        autofocus: true,
                        placeholder: "プロジェクト名を入力してください" %>
-      <% @project.errors.full_messages_for(:name).each do |message| %>
-        <p class="form__error"><%= message %></p>
-      <% end %>
-    </div>
-    <div class="form__group">
-      <%= f.label :description, "説明（任意）", class: "form__label" %>
+    <% end %>
+    <%= render layout: "shared/form_field",
+               locals: {
+                 form: f,
+                 attribute: :description,
+                 label: "説明（任意）",
+                 errors: @project.errors.full_messages_for(:description),
+                 hint: nil
+               } do %>
       <%= f.text_area :description,
                       class: "form__input",
                       placeholder: "プロジェクトの説明を入力してください" %>
-      <% @project.errors.full_messages_for(:description).each do |message| %>
-        <p class="form__error"><%= message %></p>
-      <% end %>
-    </div>
-    <div class="form__group">
-      <%= f.label :due_date, "期限（任意）", class: "form__label" %>
+    <% end %>
+    <%= render layout: "shared/form_field",
+               locals: {
+                 form: f,
+                 attribute: :due_date,
+                 label: "期限（任意）",
+                 errors: @project.errors.full_messages_for(:due_date),
+                 hint: nil
+               } do %>
       <%= f.date_field :due_date, class: "form__input" %>
-      <% @project.errors.full_messages_for(:due_date).each do |message| %>
-        <p class="form__error"><%= message %></p>
-      <% end %>
-    </div>
-    <div class="form__group">
-      <%= f.label :status, "ステータス", class: "form__label" %>
+    <% end %>
+    <%= render layout: "shared/form_field",
+               locals: {
+                 form: f,
+                 attribute: :status,
+                 label: "ステータス",
+                 errors: @project.errors.full_messages_for(:status),
+                 hint: nil
+               } do %>
       <%= f.select :status,
                    options_for_select(
                      %w[順調 リスクあり 要対応 保留中 完了],
@@ -42,14 +57,15 @@
                    ),
                    {},
                    class: "form__input" %>
-      <% @project.errors.full_messages_for(:status).each do |message| %>
-        <p class="form__error"><%= message %></p>
-      <% end %>
-    </div>
-    <div class="form__group">
-      <%= f.label :assignee_membership_id,
-                  "担当者",
-                  class: "form__label" %>
+    <% end %>
+    <%= render layout: "shared/form_field",
+               locals: {
+                 form: f,
+                 attribute: :assignee_membership_id,
+                 label: "担当者",
+                 errors: @project.errors.full_messages_for(:assignee_membership),
+                 hint: nil
+               } do %>
       <%= f.select :assignee_membership_id,
                    options_from_collection_for_select(
                      @assignee_memberships,
@@ -59,13 +75,8 @@
                    ),
                    { include_blank: "未設定" },
                    class: "form__input" %>
-      <% @project.errors.full_messages_for(:assignee_membership).each do |message| %>
-        <p class="form__error"><%= message %></p>
-      <% end %>
-    </div>
-    <% @project.errors.full_messages_for(:base).each do |message| %>
-      <p class="form__error"><%= message %></p>
     <% end %>
+    <%= render "shared/form_errors", object: @project %>
     <div class="form__actions">
       <%= f.submit "変更を保存", class: "form__submit" %>
     </div>

@@ -71,35 +71,63 @@
         <%= form_with model: [@team, @project, @task],
                       class: "form u-flex-column",
                       html: { novalidate: true } do |f| %>
-          <% @task.errors.full_messages.each do |message| %>
-            <p class="form__error"><%= message %></p>
-          <% end %>
-          <div class="form__group">
-            <%= f.label :title, "タスク名", class: "form__label" %>
+          <%= render "shared/form_errors", object: @task %>
+          <%= render layout: "shared/form_field",
+                     locals: {
+                       form: f,
+                       attribute: :title,
+                       label: "タスク名",
+                       errors: @task.errors.full_messages_for(:title),
+                       hint: nil
+                     } do %>
             <%= f.text_field :title,
                              class: "form__input",
                              maxlength: 100 %>
-          </div>
-          <div class="form__group">
-            <%= f.label :description, "説明", class: "form__label" %>
+          <% end %>
+          <%= render layout: "shared/form_field",
+                     locals: {
+                       form: f,
+                       attribute: :description,
+                       label: "説明",
+                       errors: @task.errors.full_messages_for(:description),
+                       hint: nil
+                     } do %>
             <%= f.text_area :description,
                             class: "form__input",
                             rows: 5,
                             maxlength: 500 %>
-          </div>
-          <div class="form__group">
-            <%= f.label :due_date, "期限", class: "form__label" %>
+          <% end %>
+          <%= render layout: "shared/form_field",
+                     locals: {
+                       form: f,
+                       attribute: :due_date,
+                       label: "期限",
+                       errors: @task.errors.full_messages_for(:due_date),
+                       hint: nil
+                     } do %>
             <%= f.date_field :due_date, class: "form__input" %>
-          </div>
-          <div class="form__group">
-            <%= f.label :priority, "優先度", class: "form__label" %>
+          <% end %>
+          <%= render layout: "shared/form_field",
+                     locals: {
+                       form: f,
+                       attribute: :priority,
+                       label: "優先度",
+                       errors: @task.errors.full_messages_for(:priority),
+                       hint: nil
+                     } do %>
             <%= f.select :priority,
                          [["高", "high"], ["中", "medium"], ["低", "low"]],
                          {},
                          class: "form__input" %>
-          </div>
-          <div class="form__group">
-            <%= f.label :status, "ステータス", class: "form__label" %>
+          <% end %>
+          <%= render layout: "shared/form_field",
+                     locals: {
+                       form: f,
+                       attribute: :status,
+                       label: "ステータス",
+                       errors: @task.errors.full_messages_for(:status),
+                       hint: nil
+                     } do %>
             <%= f.select :status,
                          [
                            ["未着手", "not_started"],
@@ -108,18 +136,22 @@
                          ],
                          {},
                          class: "form__input" %>
-          </div>
-          <div class="form__group">
-            <%= f.label :assignee_membership_id,
-                        "担当者",
-                        class: "form__label" %>
+          <% end %>
+          <%= render layout: "shared/form_field",
+                     locals: {
+                       form: f,
+                       attribute: :assignee_membership_id,
+                       label: "担当者",
+                       errors: @task.errors.full_messages_for(:assignee_membership_id),
+                       hint: nil
+                     } do %>
             <%= f.collection_select :assignee_membership_id,
                                     @assignee_memberships,
                                     :id,
                                     ->(membership) { membership.user.name },
                                     { include_blank: "未設定" },
                                     class: "form__input" %>
-          </div>
+          <% end %>
           <div class="form__actions">
             <%= f.submit "タスクを更新", class: "form__submit" %>
           </div>
@@ -201,35 +233,63 @@
                   <%= form_with model: [@team, @project, subtask],
                                 class: "form u-flex-column",
                                 html: { novalidate: true } do |f| %>
-                    <% subtask.errors.full_messages.each do |message| %>
-                      <p class="form__error"><%= message %></p>
-                    <% end %>
-                    <div class="form__group">
-                      <%= f.label :title, "サブタスク名", class: "form__label" %>
+                    <%= render "shared/form_errors", object: subtask %>
+                    <%= render layout: "shared/form_field",
+                               locals: {
+                                 form: f,
+                                 attribute: :title,
+                                 label: "サブタスク名",
+                                 errors: subtask.errors.full_messages_for(:title),
+                                 hint: nil
+                               } do %>
                       <%= f.text_field :title,
                                        class: "form__input",
                                        maxlength: 100 %>
-                    </div>
-                    <div class="form__group">
-                      <%= f.label :description, "説明", class: "form__label" %>
+                    <% end %>
+                    <%= render layout: "shared/form_field",
+                               locals: {
+                                 form: f,
+                                 attribute: :description,
+                                 label: "説明",
+                                 errors: subtask.errors.full_messages_for(:description),
+                                 hint: nil
+                               } do %>
                       <%= f.text_area :description,
                                       class: "form__input",
                                       rows: 4,
                                       maxlength: 500 %>
-                    </div>
-                    <div class="form__group">
-                      <%= f.label :due_date, "期限", class: "form__label" %>
+                    <% end %>
+                    <%= render layout: "shared/form_field",
+                               locals: {
+                                 form: f,
+                                 attribute: :due_date,
+                                 label: "期限",
+                                 errors: subtask.errors.full_messages_for(:due_date),
+                                 hint: nil
+                               } do %>
                       <%= f.date_field :due_date, class: "form__input" %>
-                    </div>
-                    <div class="form__group">
-                      <%= f.label :priority, "優先度", class: "form__label" %>
+                    <% end %>
+                    <%= render layout: "shared/form_field",
+                               locals: {
+                                 form: f,
+                                 attribute: :priority,
+                                 label: "優先度",
+                                 errors: subtask.errors.full_messages_for(:priority),
+                                 hint: nil
+                               } do %>
                       <%= f.select :priority,
                                    [["高", "high"], ["中", "medium"], ["低", "low"]],
                                    {},
                                    class: "form__input" %>
-                    </div>
-                    <div class="form__group">
-                      <%= f.label :status, "ステータス", class: "form__label" %>
+                    <% end %>
+                    <%= render layout: "shared/form_field",
+                               locals: {
+                                 form: f,
+                                 attribute: :status,
+                                 label: "ステータス",
+                                 errors: subtask.errors.full_messages_for(:status),
+                                 hint: nil
+                               } do %>
                       <%= f.select :status,
                                    [
                                      ["未着手", "not_started"],
@@ -238,18 +298,22 @@
                                    ],
                                    {},
                                    class: "form__input" %>
-                    </div>
-                    <div class="form__group">
-                      <%= f.label :assignee_membership_id,
-                                  "担当者",
-                                  class: "form__label" %>
+                    <% end %>
+                    <%= render layout: "shared/form_field",
+                               locals: {
+                                 form: f,
+                                 attribute: :assignee_membership_id,
+                                 label: "担当者",
+                                 errors: subtask.errors.full_messages_for(:assignee_membership_id),
+                                 hint: nil
+                               } do %>
                       <%= f.collection_select :assignee_membership_id,
                                               @assignee_memberships,
                                               :id,
                                               ->(membership) { membership.user.name },
                                               { include_blank: "未設定" },
                                               class: "form__input" %>
-                    </div>
+                    <% end %>
                     <div class="form__actions">
                       <%= f.submit "サブタスクを更新",
                                    class: "form__submit" %>
@@ -288,32 +352,62 @@
                         scope: :task,
                         class: "form u-flex-column",
                         html: { novalidate: true } do |f| %>
-            <div class="form__group">
-              <%= f.label :title, "サブタスク名", class: "form__label" %>
+            <%= render layout: "shared/form_field",
+                       locals: {
+                         form: f,
+                         attribute: :title,
+                         label: "サブタスク名",
+                         errors: [],
+                         hint: nil
+                       } do %>
               <%= f.text_field :title,
                                class: "form__input",
                                maxlength: 100 %>
-            </div>
-            <div class="form__group">
-              <%= f.label :description, "説明", class: "form__label" %>
+            <% end %>
+            <%= render layout: "shared/form_field",
+                       locals: {
+                         form: f,
+                         attribute: :description,
+                         label: "説明",
+                         errors: [],
+                         hint: nil
+                       } do %>
               <%= f.text_area :description,
                               class: "form__input",
                               rows: 4,
                               maxlength: 500 %>
-            </div>
-            <div class="form__group">
-              <%= f.label :due_date, "期限", class: "form__label" %>
+            <% end %>
+            <%= render layout: "shared/form_field",
+                       locals: {
+                         form: f,
+                         attribute: :due_date,
+                         label: "期限",
+                         errors: [],
+                         hint: nil
+                       } do %>
               <%= f.date_field :due_date, class: "form__input" %>
-            </div>
-            <div class="form__group">
-              <%= f.label :priority, "優先度", class: "form__label" %>
+            <% end %>
+            <%= render layout: "shared/form_field",
+                       locals: {
+                         form: f,
+                         attribute: :priority,
+                         label: "優先度",
+                         errors: [],
+                         hint: nil
+                       } do %>
               <%= f.select :priority,
                            [["高", "high"], ["中", "medium"], ["低", "low"]],
                            { selected: "medium" },
                            class: "form__input" %>
-            </div>
-            <div class="form__group">
-              <%= f.label :status, "ステータス", class: "form__label" %>
+            <% end %>
+            <%= render layout: "shared/form_field",
+                       locals: {
+                         form: f,
+                         attribute: :status,
+                         label: "ステータス",
+                         errors: [],
+                         hint: nil
+                       } do %>
               <%= f.select :status,
                            [
                              ["未着手", "not_started"],
@@ -322,18 +416,22 @@
                            ],
                            { selected: "not_started" },
                            class: "form__input" %>
-            </div>
-            <div class="form__group">
-              <%= f.label :assignee_membership_id,
-                          "担当者",
-                          class: "form__label" %>
+            <% end %>
+            <%= render layout: "shared/form_field",
+                       locals: {
+                         form: f,
+                         attribute: :assignee_membership_id,
+                         label: "担当者",
+                         errors: [],
+                         hint: nil
+                       } do %>
               <%= f.collection_select :assignee_membership_id,
                                       @assignee_memberships,
                                       :id,
                                       ->(membership) { membership.user.name },
                                       { include_blank: "未設定" },
                                       class: "form__input" %>
-            </div>
+            <% end %>
             <div class="form__actions">
               <%= f.submit "サブタスクを作成",
                            class: "form__submit" %>

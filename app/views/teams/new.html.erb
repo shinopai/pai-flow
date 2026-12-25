@@ -5,20 +5,23 @@
     チームを作成すると、チームを作成したユーザーがOwnerになります。
   </p>
   <%= form_with model: @team,
-              class: "form u-flex-column",
-              html: { novalidate: true } do |f| %>
-    <div class="form__group">
-      <%= f.label :name, "チーム名", class: "form__label" %>
+                class: "form u-flex-column",
+                html: { novalidate: true } do |f| %>
+    <%= render layout: "shared/form_field",
+               locals: {
+                 form: f,
+                 attribute: :name,
+                 label: "チーム名",
+                 errors: @team.errors.full_messages_for(:name),
+                 hint: nil
+               } do %>
       <%= f.text_field :name,
-                   class: "form__input",
-                   maxlength: 100,
-                   required: true,
-                   autofocus: true,
-                   placeholder: "チーム名を入力してください" %>
-      <% @team.errors.full_messages_for(:name).each do |message| %>
-        <p class="form__error"><%= message %></p>
-      <% end %>
-    </div>
+                       class: "form__input",
+                       maxlength: 100,
+                       required: true,
+                       autofocus: true,
+                       placeholder: "チーム名を入力してください" %>
+    <% end %>
     <div class="form__actions">
       <%= f.submit "チームを作成", class: "form__submit" %>
     </div>

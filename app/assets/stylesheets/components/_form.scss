@@ -6,9 +6,11 @@
 }
 
 .form__group {
+  width: 100%;
   margin-bottom: space("md");
 }
 
+// ラベル
 .form__label {
   display: block;
   margin-bottom: space("xs");
@@ -17,33 +19,87 @@
   font-weight: 600;
 }
 
+// 入力欄
 .form__input {
+  display: block;
   width: 100%;
+  min-width: 0;
   padding: space("sm") space("md");
   color: color("text-main");
   background-color: color("bg-base");
-  border: 1px solid color("muted");
+  border: rem(1) solid color("muted");
   border-radius: radius("md");
   @include font-set("sm", 1.5, 0);
+  transition:
+    border-color 0.2s,
+    outline-color 0.2s;
+}
+
+.form__input::placeholder {
+  color: color("text-sub");
+  opacity: 0.7;
 }
 
 .form__input:focus {
   border-color: color("focus");
-  outline: 2px solid color("focus");
-  outline-offset: 1px;
+  outline: rem(2) solid color("focus");
+  outline-offset: rem(1);
 }
 
+.form__input:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.form__input:focus-visible {
+  border-color: color("focus");
+  outline: rem(2) solid color("focus");
+  outline-offset: rem(1);
+}
+
+// バリデーションエラー時の入力欄
+.form__input[aria-invalid="true"],
+.field_with_errors .form__input {
+  border-color: color("danger");
+}
+
+.form__input[aria-invalid="true"]:focus,
+.field_with_errors .form__input:focus {
+  outline-color: color("danger");
+}
+
+// テキストエリア
+textarea.form__input {
+  min-height: rem(120);
+  resize: vertical;
+}
+
+// セレクトボックス
+select.form__input {
+  cursor: pointer;
+}
+
+// 無効状態
+.form__input:disabled {
+  color: color("text-sub");
+  background-color: color("bg-sub");
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+// 補足説明
 .form__hint {
-  margin-bottom: space("xs");
+  margin-top: space("xs");
   color: color("text-sub");
   @include font-set("xs", 1.5, 0);
 }
 
+// フォーム操作
 .form__actions {
   margin-top: space("lg");
 }
 
 .form__submit {
+  display: block;
   width: 100%;
   padding: space("md");
   color: color("bg-base");
@@ -53,10 +109,23 @@
   @include font-set("sm", 1.5, 0);
   font-weight: 700;
   cursor: pointer;
+  transition:
+    opacity 0.2s,
+    background-color 0.2s;
 }
 
 .form__submit:hover {
   opacity: 0.9;
+}
+
+.form__submit:focus-visible {
+  outline: rem(2) solid color("focus");
+  outline-offset: rem(2);
+}
+
+.form__submit:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 // フォーム入力エラー
@@ -64,4 +133,5 @@
   margin-top: space("xs");
   color: color("danger");
   @include font-set("xs", 1.5, 0);
+  overflow-wrap: anywhere;
 }

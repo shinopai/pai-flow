@@ -41,10 +41,15 @@
                       ],
                       class: "form comment__edit-form",
                       html: { novalidate: true } do |f| %>
-                    <div class="form__group">
-                      <%= f.label :body,
-                                  "コメント",
-                                  class: "form__label" %>
+                    <%= render "shared/form_errors", object: form_comment %>
+                    <%= render layout: "shared/form_field",
+                               locals: {
+                                 form: f,
+                                 attribute: :body,
+                                 label: "コメント",
+                                 errors: form_comment.errors.full_messages_for(:body),
+                                 hint: nil
+                               } do %>
                       <%= f.text_area :body,
                                       class: "form__input",
                                       rows: 4,
@@ -55,16 +60,7 @@
                                           "errorField" if form_comment.errors.any?
                                         )
                                       } %>
-                      <% if form_comment.errors.any? %>
-                        <div class="form__error">
-                          <ul>
-                            <% form_comment.errors.full_messages.each do |message| %>
-                              <li><%= message %></li>
-                            <% end %>
-                          </ul>
-                        </div>
-                      <% end %>
-                    </div>
+                    <% end %>
                     <div class="form__actions">
                       <%= f.submit "コメントを更新",
                                    class: "form__submit" %>
@@ -110,10 +106,15 @@
           ],
           class: "form",
           html: { novalidate: true } do |f| %>
-        <div class="form__group">
-          <%= f.label :body,
-                      "コメント",
-                      class: "form__label" %>
+        <%= render "shared/form_errors", object: new_comment %>
+        <%= render layout: "shared/form_field",
+                   locals: {
+                     form: f,
+                     attribute: :body,
+                     label: "コメント",
+                     errors: new_comment.errors.full_messages_for(:body),
+                     hint: "1,000文字以内で入力してください。"
+                   } do %>
           <%= f.text_area :body,
                           class: "form__input",
                           rows: 4,
@@ -125,19 +126,7 @@
                               "errorField" if new_comment.errors.any?
                             )
                           } %>
-          <p class="form__hint">
-            1,000文字以内で入力してください。
-          </p>
-          <% if new_comment.errors.any? %>
-            <div class="form__error">
-              <ul>
-                <% new_comment.errors.full_messages.each do |message| %>
-                  <li><%= message %></li>
-                <% end %>
-              </ul>
-            </div>
-          <% end %>
-        </div>
+        <% end %>
         <div class="form__actions">
           <%= f.submit "コメントを投稿",
                        class: "form__submit" %>
