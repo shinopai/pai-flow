@@ -1,0 +1,19 @@
+<% if breadcrumbs.present? %>
+  <nav class="breadcrumbs" aria-label="パンくずリスト">
+    <ol class="breadcrumbs__list u-flex">
+      <% breadcrumbs.each_with_index do |breadcrumb, index| %>
+        <li class="breadcrumbs__item u-flex">
+          <% if index == breadcrumbs.length - 1 %>
+            <span class="breadcrumbs__current" aria-current="page">
+              <%= breadcrumb[:label] %>
+            </span>
+          <% else %>
+            <%= link_to breadcrumb[:label],
+                        breadcrumb[:path],
+                        class: "breadcrumbs__link" %>
+          <% end %>
+        </li>
+      <% end %>
+    </ol>
+  </nav>
+<% end %>

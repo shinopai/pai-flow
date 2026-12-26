@@ -13,6 +13,9 @@
 // 共通フォーム
 @use "components/form";
 
+// パンくずリスト
+@use "components/breadcrumbs";
+
 // 認証
 @use "components/auth";
 

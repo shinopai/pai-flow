@@ -1,0 +1,43 @@
+@use "../abstracts" as *;
+
+.breadcrumbs {
+  margin-bottom: space("lg");
+  overflow-x: auto;
+}
+
+.breadcrumbs__list {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: space("sm");
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.breadcrumbs__item {
+  align-items: center;
+  gap: space("sm");
+  color: color("text-sub");
+  @include font-set("sm");
+}
+
+.breadcrumbs__item:not(:last-child)::after {
+  content: "/";
+  color: color("muted");
+}
+
+.breadcrumbs__link {
+  color: color("text-sub");
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.breadcrumbs__link:hover {
+  color: color("focus");
+  text-decoration: underline;
+}
+
+.breadcrumbs__current {
+  color: color("text-main");
+  white-space: nowrap;
+}
