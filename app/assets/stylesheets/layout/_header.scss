@@ -1,68 +1,91 @@
 @use "../abstracts" as *;
 
 .header {
-  width: 100%;
   height: 76px;
+  padding-block: space("xs");
   color: color("bg-base");
   background-color: color("bg-dark");
+
+  @include max-screen("md") {
+    height: auto;
+    min-height: 76px;
+    padding-block: space("sm");
+  }
+
+  @include max-screen("sm") {
+    overflow-x: clip;
+  }
 }
 
 .header__inner {
-  grid-template-columns: minmax(0, 1fr) minmax(20rem, 1.5fr) minmax(0, 1fr);
-  align-items: center;
-  width: 100%;
   height: 100%;
-  padding-inline: space("xl");
+}
+
+.header__content {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: "left center right";
+  gap: space("md");
+  align-items: center;
+  padding-inline: space("sm");
+  height: 100%;
+
+  @include max-screen("md") {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "left right"
+      "center center";
+    row-gap: space("sm");
+    column-gap: space("sm");
+    height: auto;
+  }
+
+  @include max-screen("sm") {
+    column-gap: space("xs");
+    padding-inline: space("xs");
+  }
 }
 
 .header__left {
+  grid-area: left;
   align-items: center;
-  gap: space("md");
+  gap: space("xs");
   min-width: 0;
 }
 
 .header__center {
-  justify-content: center;
+  grid-area: center;
+  justify-items: center;
   min-width: 0;
+
+  @include max-screen("md") {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+  }
 }
 
 .header__right {
+  grid-area: right;
   justify-content: flex-end;
   align-items: center;
   min-width: 0;
 }
 
-// チーム切り替え
-.header__team-switcher {
-  position: relative;
-}
-
-.header__team-button {
-  padding: space("sm");
-  color: color("bg-base");
-  @include font-set("base", 1.5, 0);
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.header__team-menu-items {
+// ドロップダウン共通
+.header__dropdown-menu {
   position: absolute;
   top: 100%;
-  left: 0;
   z-index: z("dropdown");
   display: none;
-  min-width: 12rem;
+  min-width: rem(192);
   padding: space("xs");
+  color: color("text-main");
   background-color: color("bg-base");
   border: 1px solid color("muted");
   border-radius: radius("md");
 }
 
-.header__team-select-form {
-  margin: 0;
-}
-
-.header__team-select-button {
+.header__dropdown-item {
   display: block;
   width: 100%;
   padding: space("sm") space("md");
@@ -72,99 +95,130 @@
   border-radius: radius("sm");
   @include font-set("sm", 1.5, 0);
   text-align: left;
+  text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    background-color: color("bg-sub");
+  }
 }
 
-.header__team-select-button:hover,
-.header__team-select-button:focus-visible {
-  background-color: color("bg-sub");
+// チーム切り替え
+.header__team-switcher {
+  position: relative;
+  min-width: 0;
+
+  &:hover .header__team-menu-items,
+  &:focus-within .header__team-menu-items {
+    display: block;
+  }
 }
 
-.header__team-select-button.is-current {
-  background-color: color("bg-sub");
+.header__team-button {
+  padding: space("sm");
+  @include font-set("base", 1.5, 0);
+  white-space: nowrap;
+  cursor: pointer;
+
+  @include max-screen("sm") {
+    max-width: rem(96);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding-inline: space("xs");
+    @include font-set("sm", 1.5, 0);
+  }
+}
+
+.header__team-menu-items {
+  left: 0;
+}
+
+.header__team-select-form {
+  margin: 0;
+}
+
+.header__team-select-button {
+  &.is-current {
+    background-color: color("bg-sub");
+    font-weight: 700;
+  }
 }
 
 .header__team-empty {
-  margin: 0;
   padding: space("sm") space("md");
   color: color("text-sub");
   @include font-set("sm", 1.5, 0);
   white-space: nowrap;
 }
 
-.header__team-switcher:hover .header__team-menu-items,
-.header__team-switcher:focus-within .header__team-menu-items {
-  display: block;
-}
-
 .header__team-create-link {
-  display: block;
-  padding: space("sm") space("md");
-  color: color("text-main");
-  @include font-set("sm", 1.5, 0);
   font-weight: 700;
-  text-decoration: none;
-  white-space: nowrap;
-  border-radius: radius("sm");
-}
 
-.header__team-create-link::after {
-  content: "＋";
-  margin-left: space("xs");
-}
-
-.header__team-create-link:hover,
-.header__team-create-link:focus-visible {
-  background-color: color("bg-sub");
+  &::after {
+    content: "＋";
+    margin-left: space("xs");
+  }
 }
 
 // プロジェクト作成
 .header__project-create-button {
-  align-items: center;
-  justify-content: center;
+  @include centering;
   min-height: 40px;
   padding-inline: space("md");
-  color: color("bg-base");
   @include font-set("base", 1.5, 0);
   border: 1px solid rgba(color("bg-base"), 0.25);
   border-radius: radius("full");
   white-space: nowrap;
   text-decoration: none;
-}
 
-.header__project-create-button:hover,
-.header__project-create-button:focus-visible {
-  background-color: rgba(color("bg-base"), 0.12);
+  &:hover,
+  &:focus-visible {
+    background-color: rgba(color("bg-base"), 0.12);
+  }
+
+  @include max-screen("sm") {
+    min-height: 36px;
+    padding-inline: space("sm");
+    @include font-set("sm", 1.5, 0);
+  }
 }
 
 // 検索
 .header__search {
   width: 100%;
-  max-width: 52rem;
+  max-width: rem(832);
+
+  @include max-screen("md") {
+    max-width: 66.666%;
+  }
+
+  @include max-screen("sm") {
+    max-width: none;
+  }
 }
 
 .header__search-form {
   align-items: center;
   gap: space("xs");
-  width: 100%;
 }
 
 .header__search-type {
   flex-shrink: 0;
+  width: rem(120);
   height: 40px;
   padding-inline: space("sm");
-  color: color("bg-base");
   background-color: rgba(color("bg-base"), 0.2);
   border: 1px solid transparent;
   border-radius: radius("md");
   @include font-set("sm", 1.5, 0);
   cursor: pointer;
-}
 
-.header__search-type option {
-  color: color("text-main");
-  background-color: color("bg-base");
+  option {
+    color: color("text-main");
+    background-color: color("bg-base");
+  }
 }
 
 .header__search-input {
@@ -172,27 +226,25 @@
   min-width: 0;
   height: 40px;
   padding-inline: space("md");
-  color: color("bg-base");
   @include font-set("base", 1.5, 0);
   background-color: rgba(color("bg-base"), 0.2);
   border: 1px solid transparent;
   border-radius: radius("full");
   outline: none;
-}
 
-.header__search-input::placeholder {
-  color: rgba(color("bg-base"), 0.75);
-}
+  &::placeholder {
+    color: rgba(color("bg-base"), 0.75);
+  }
 
-.header__search-input:focus {
-  border-color: color("focus");
+  &:focus {
+    border-color: color("focus");
+  }
 }
 
 .header__search-button {
   flex-shrink: 0;
   min-height: 40px;
   padding-inline: space("md");
-  color: color("bg-base");
   background-color: color("focus");
   border: none;
   border-radius: radius("full");
@@ -200,16 +252,22 @@
   font-weight: 700;
   white-space: nowrap;
   cursor: pointer;
-}
 
-.header__search-button:hover,
-.header__search-button:focus-visible {
-  opacity: 0.85;
+  &:hover,
+  &:focus-visible {
+    opacity: 0.85;
+  }
 }
 
 // ユーザーメニュー
 .header__user-menu {
   position: relative;
+  flex-shrink: 0;
+
+  &:hover .header__user-menu-items,
+  &:focus-within .header__user-menu-items {
+    display: block;
+  }
 }
 
 .header__user-button {
@@ -217,33 +275,24 @@
   justify-content: center;
   min-height: 40px;
   padding-inline: space("sm");
-  color: color("bg-base");
   @include font-set("base", 1.5, 0);
   white-space: nowrap;
   cursor: pointer;
+
+  @include max-screen("sm") {
+    min-height: 36px;
+    padding-inline: space("xs");
+    @include font-set("sm", 1.5, 0);
+  }
 }
 
 .header__user-menu-items {
-  position: absolute;
-  top: 100%;
   right: 0;
-  z-index: z("dropdown");
-  display: none;
-  min-width: max-content;
-  padding: space("xs");
-  background-color: color("bg-base");
-  border: 1px solid color("muted");
-  border-radius: radius("md");
-}
-
-.header__user-menu:hover .header__user-menu-items,
-.header__user-menu:focus-within .header__user-menu-items {
-  display: block;
 }
 
 // ログインユーザー情報
 .header__user-info {
-  min-width: 12rem;
+  min-width: rem(192);
   padding: space("sm") space("md");
   border-bottom: 1px solid color("muted");
   margin-bottom: space("xs");
@@ -261,27 +310,6 @@
   color: color("text-sub");
   @include font-set("xs", 1.5, 0);
   white-space: nowrap;
-}
-
-// ユーザーメニュー項目
-.header__user-menu-item {
-  display: block;
-  width: 100%;
-  padding: space("sm") space("md");
-  color: color("text-main");
-  background: transparent;
-  border: none;
-  border-radius: radius("sm");
-  @include font-set("sm", 1.5, 0);
-  text-align: left;
-  text-decoration: none;
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.header__user-menu-item:hover,
-.header__user-menu-item:focus-visible {
-  background-color: color("bg-sub");
 }
 
 // ログアウト

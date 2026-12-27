@@ -19,19 +19,21 @@
   </head>
   <body>
     <%= render "shared/header" %>
-    <div class="main-area u-wrap u-flex">
-      <%= render "shared/sidebar" %>
-      <main class="main-area__content">
-        <% if notice.present? %>
-          <p class="u-flash u-flash--notice" role="status"><%= notice %></p>
-        <% end %>
-        <% if alert.present? %>
-          <p class="u-flash u-flash--alert" role="alert"><%= alert %></p>
-        <% end %>
-        <%= render "shared/breadcrumbs",
-                   breadcrumbs: page_breadcrumbs %>
-        <%= yield %>
-      </main>
+    <div class="main-area">
+      <div class="main-area__inner u-wrap u-flex">
+        <%= render "shared/sidebar" %>
+        <main class="main-area__content">
+          <% if notice.present? %>
+            <p class="u-flash u-flash--notice" role="status"><%= notice %></p>
+          <% end %>
+          <% if alert.present? %>
+            <p class="u-flash u-flash--alert" role="alert"><%= alert %></p>
+          <% end %>
+          <%= render "shared/breadcrumbs",
+                     breadcrumbs: page_breadcrumbs %>
+          <%= yield %>
+        </main>
+      </div>
     </div>
   </body>
 </html>

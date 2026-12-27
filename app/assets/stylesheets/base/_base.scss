@@ -4,12 +4,8 @@
 // 1. レイアウト・インナー幅（中央寄せ基盤）
 // ==========================================================================
 .u-wrap {
-  width: 100%;
-  max-width: width("inner");
-  padding-left: space("md");
-  padding-right: space("md");
-  margin-left: auto;
-  margin-right: auto;
+  width: min(100%, width("inner"));
+  margin: 0 auto;
 }
 
 // ==========================================================================
