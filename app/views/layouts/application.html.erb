@@ -17,9 +17,26 @@
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
   </head>
-  <body>
-    <%= render "shared/header" %>
+  <body data-controller="sidebar-drawer" data-sidebar-drawer-offset-value="0">
+    <div data-sidebar-drawer-target="header">
+      <%= render "shared/header" %>
+    </div>
     <div class="main-area">
+      <input type="checkbox"
+             id="sidebar-drawer-toggle"
+             class="sidebar__drawer-checkbox"
+             data-sidebar-drawer-target="checkbox"
+             aria-label="サイドバーを開閉">
+      <label for="sidebar-drawer-toggle"
+             class="sidebar__drawer-toggle"
+             aria-hidden="true">
+        <span></span>
+        <span></span>
+        <span></span>
+      </label>
+      <label for="sidebar-drawer-toggle"
+             class="sidebar__drawer-backdrop"
+             aria-hidden="true"></label>
       <div class="main-area__inner u-wrap u-flex">
         <%= render "shared/sidebar" %>
         <main class="main-area__content">

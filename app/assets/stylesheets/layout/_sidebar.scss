@@ -1,5 +1,7 @@
 @use "../abstracts" as *;
 
+$drawer-top: var(--drawer-top, 104px);
+
 .sidebar {
   width: width("sidebar");
   flex-shrink: 0;
@@ -7,6 +9,18 @@
   padding: space("lg") space("md");
   background-color: color("bg-dark");
   color: color("bg-base");
+
+  @include max-screen("md") {
+    position: fixed;
+    top: $drawer-top;
+    left: 0;
+    z-index: z("dropdown");
+    height: calc(100dvh - #{$drawer-top});
+    min-height: 0;
+    overflow-y: auto;
+    transform: translateX(-100%);
+    transition: transform 0.25s ease;
+  }
 }
 
 .sidebar__nav {
@@ -33,6 +47,7 @@
 
 .sidebar__item {
   width: 100%;
+  min-width: 0;
 }
 
 .sidebar__link {
@@ -42,10 +57,11 @@
   border-radius: radius("md");
   color: color("bg-base");
   text-decoration: none;
-  transition: background-color 0.2s ease;
+  transition: background-color 0.2s ease, color 0.2s ease;
 
-  &:hover {
-    background-color: rgba(255, 255, 255, 0.1);
+  &:hover,
+  &:focus-visible {
+    background-color: rgba(color("bg-base"), 0.1);
   }
 }
 
@@ -59,7 +75,8 @@
   color: color("text-sub");
   @include font-set("xs", 1.5, 0);
 
-  &:hover {
+  &:hover,
+  &:focus-visible {
     color: color("bg-base");
   }
 }
@@ -69,4 +86,109 @@
   padding: space("sm") space("md");
   color: color("text-sub");
   @include font-set("xs", 1.5, 0);
+}
+
+// ドロワー開閉（md以下）
+.sidebar__drawer-checkbox {
+  position: fixed;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.sidebar__drawer-toggle {
+  display: none;
+}
+
+.sidebar__drawer-toggle span {
+  display: block;
+  flex-shrink: 0;
+  width: 20px;
+  height: 2px;
+  margin-inline: auto;
+  background-color: currentColor;
+  border-radius: radius("full");
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.sidebar__drawer-backdrop {
+  display: none;
+}
+
+@include max-screen("md") {
+
+  // サイドバーが出ないページではトグルも隠す
+  .main-area:not(:has(.sidebar)) .sidebar__drawer-toggle {
+    display: none;
+  }
+
+  // ドロワーボタン
+  .sidebar__drawer-toggle {
+    position: fixed;
+    top: $drawer-top;
+    left: 0;
+    z-index: z("dropdown");
+    display: inline-flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    color: color("bg-base");
+    background-color: color("bg-dark");
+    border: 0;
+    border-radius: 0 0 radius("md") 0;
+    cursor: pointer;
+    transition: left 0.25s ease;
+  }
+
+  // ドロワー背景
+  .sidebar__drawer-backdrop {
+    position: fixed;
+    top: $drawer-top;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: calc(z("dropdown") - 1);
+    display: block;
+    background-color: rgba(color("bg-dark"), 0.55);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+
+  // チェックONでサイドバーを表示
+  .main-area:has(.sidebar__drawer-checkbox:checked) .sidebar {
+    transform: translateX(0);
+  }
+
+  // チェックONで背景を表示
+  .main-area:has(.sidebar__drawer-checkbox:checked) .sidebar__drawer-backdrop {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  // チェックONでドロワーボタンを移動
+  .main-area:has(.sidebar__drawer-checkbox:checked) .sidebar__drawer-toggle {
+    left: width("sidebar");
+  }
+
+  // ドロワーボタンのアイコンを変形
+  .main-area:has(.sidebar__drawer-checkbox:checked) .sidebar__drawer-toggle span:nth-child(1) {
+    transform: translateY(7px) rotate(45deg);
+  }
+
+  .main-area:has(.sidebar__drawer-checkbox:checked) .sidebar__drawer-toggle span:nth-child(2) {
+    opacity: 0;
+  }
+
+  .main-area:has(.sidebar__drawer-checkbox:checked) .sidebar__drawer-toggle span:nth-child(3) {
+    transform: translateY(-7px) rotate(-45deg);
+  }
 }
