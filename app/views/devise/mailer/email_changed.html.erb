@@ -1,7 +1,12 @@
-<p>Hello <%= @email %>!</p>
-
+<p><%= @email %> 様</p>
 <% if @resource.try(:unconfirmed_email?) %>
-  <p>We're contacting you to notify you that your email is being changed to <%= @resource.unconfirmed_email %>.</p>
+  <p>PaiFlowに登録されているメールアドレスの変更手続きが行われました。</p>
+  <p>変更先のメールアドレスは以下のとおりです。</p>
+  <p><%= @resource.unconfirmed_email %></p>
+  <p>新しいメールアドレスの認証が完了すると、変更が反映されます。</p>
 <% else %>
-  <p>We're contacting you to notify you that your email has been changed to <%= @resource.email %>.</p>
+  <p>PaiFlowに登録されているメールアドレスが変更されました。</p>
+  <p>変更後のメールアドレスは以下のとおりです。</p>
+  <p><%= @resource.email %></p>
 <% end %>
+<p>この変更に心当たりがない場合は、アカウントの安全を確認してください。</p>

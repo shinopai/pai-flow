@@ -1,0 +1,190 @@
+ja:
+  date:
+    formats:
+      default: "%Y年%m月%d日"
+      short: "%m月%d日"
+      long: "%Y年%m月%d日"
+    day_names:
+      - 日曜日
+      - 月曜日
+      - 火曜日
+      - 水曜日
+      - 木曜日
+      - 金曜日
+      - 土曜日
+    abbr_day_names:
+      - 日
+      - 月
+      - 火
+      - 水
+      - 木
+      - 金
+      - 土
+    month_names:
+      -
+      - 1月
+      - 2月
+      - 3月
+      - 4月
+      - 5月
+      - 6月
+      - 7月
+      - 8月
+      - 9月
+      - 10月
+      - 11月
+      - 12月
+    abbr_month_names:
+      -
+      - 1月
+      - 2月
+      - 3月
+      - 4月
+      - 5月
+      - 6月
+      - 7月
+      - 8月
+      - 9月
+      - 10月
+      - 11月
+      - 12月
+    order:
+      - :year
+      - :month
+      - :day
+
+  time:
+    formats:
+      default: "%Y年%m月%d日 %H:%M"
+      short: "%m月%d日 %H:%M"
+      long: "%Y年%m月%d日 %H:%M"
+    am: "午前"
+    pm: "午後"
+
+  datetime:
+    distance_in_words:
+      half_a_minute: "30秒ほど"
+      less_than_x_seconds:
+        one: "1秒未満"
+        other: "%{count}秒未満"
+      x_seconds:
+        one: "1秒"
+        other: "%{count}秒"
+      less_than_x_minutes:
+        one: "1分未満"
+        other: "%{count}分未満"
+      x_minutes:
+        one: "1分"
+        other: "%{count}分"
+      about_x_hours:
+        one: "約1時間"
+        other: "約%{count}時間"
+      x_days:
+        one: "1日"
+        other: "%{count}日"
+      about_x_months:
+        one: "約1か月"
+        other: "約%{count}か月"
+      x_months:
+        one: "1か月"
+        other: "%{count}か月"
+      about_x_years:
+        one: "約1年"
+        other: "約%{count}年"
+      over_x_years:
+        one: "1年以上"
+        other: "%{count}年以上"
+      almost_x_years:
+        one: "1年弱"
+        other: "%{count}年弱"
+
+  errors:
+    format: "%{attribute}%{message}"
+    messages:
+      accepted: "を承認してください"
+      blank: "を入力してください"
+      confirmation: "が一致しません"
+      empty: "を入力してください"
+      equal_to: "は%{count}にしてください"
+      even: "は偶数にしてください"
+      exclusion: "は予約されています"
+      greater_than: "は%{count}より大きい値にしてください"
+      greater_than_or_equal_to: "は%{count}以上の値にしてください"
+      inclusion: "は一覧にありません"
+      invalid: "は不正な値です"
+      less_than: "は%{count}より小さい値にしてください"
+      less_than_or_equal_to: "は%{count}以下の値にしてください"
+      model_invalid: "入力内容に誤りがあります"
+      not_a_number: "は数値で入力してください"
+      not_an_integer: "は整数で入力してください"
+      odd: "は奇数にしてください"
+      other_than: "は%{count}以外の値にしてください"
+      present: "は入力しないでください"
+      required: "を入力してください"
+      taken: "はすでに使用されています"
+      too_long:
+        one: "は1文字以内で入力してください"
+        other: "は%{count}文字以内で入力してください"
+      too_short:
+        one: "は1文字以上で入力してください"
+        other: "は%{count}文字以上で入力してください"
+      wrong_length:
+        one: "は1文字で入力してください"
+        other: "は%{count}文字で入力してください"
+      other_than: "は%{count}以外の値にしてください"
+      not_saved:
+        one: "1件のエラーが発生したため、%{resource}を保存できませんでした"
+        other: "%{count}件のエラーが発生したため、%{resource}を保存できませんでした"
+
+  activerecord:
+    models:
+      user: "ユーザー"
+      team: "チーム"
+      team_membership: "チームメンバー"
+      project: "プロジェクト"
+      task: "タスク"
+      comment: "コメント"
+      invitation: "招待"
+
+    attributes:
+      user:
+        name: "名前"
+        email: "メールアドレス"
+        password: "パスワード"
+        password_confirmation: "パスワード（確認）"
+        current_password: "現在のパスワード"
+        last_selected_team: "選択中のチーム"
+        last_selected_task_view: "タスク表示形式"
+        last_selected_task_sort: "タスク並び順"
+
+      team:
+        name: "チーム名"
+
+      team_membership:
+        role: "権限"
+        status: "ステータス"
+        joined_at: "参加日時"
+        left_at: "退出日時"
+
+      project:
+        name: "プロジェクト名"
+        description: "説明"
+        due_date: "期限"
+        status: "ステータス"
+
+      task:
+        title: "タスク名"
+        description: "説明"
+        due_date: "期限"
+        priority: "優先度"
+        status: "ステータス"
+        position: "並び順"
+        parent_task: "親タスク"
+
+      comment:
+        body: "コメント"
+
+      invitation:
+        email: "メールアドレス"
+        status: "ステータス"
+        responded_at: "回答日時"
