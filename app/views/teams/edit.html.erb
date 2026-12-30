@@ -22,11 +22,11 @@
                        autofocus: true,
                        placeholder: "チーム名を入力してください" %>
     <% end %>
-    <div class="team-form__actions form__actions u-flex">
+    <div class="team-form__actions form__actions u-flex-column">
+      <%= f.submit "変更を保存", class: "form__submit" %>
       <%= link_to "キャンセル",
                   team_path(@team),
-                  class: "team-form__cancel" %>
-      <%= f.submit "変更を保存", class: "form__submit" %>
+                  class: "form__cancel" %>
     </div>
   <% end %>
 </section>

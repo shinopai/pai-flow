@@ -1,7 +1,7 @@
 <% content_for :title, "#{@task.title} | PaiFlow" %>
 <div class="task-detail">
   <header class="task-detail__header">
-    <div>
+    <div class="task-detail__header-content">
       <% if @parent_task.present? %>
         <%= link_to "親タスクに戻る",
                     team_project_task_path(@team, @project, @parent_task),
@@ -25,13 +25,13 @@
   <section class="task-detail__section">
     <h2 class="task-detail__section-title">タスク情報</h2>
     <dl class="task-detail__info">
-      <div>
-        <dt>説明</dt>
-        <dd><%= simple_format(@task.description.presence || "未設定") %></dd>
+      <div class="task-detail__info-row u-grid">
+        <dt class="task-detail__info-label">説明</dt>
+        <dd class="task-detail__info-value"><%= simple_format(@task.description.presence || "未設定") %></dd>
       </div>
-      <div>
-        <dt>ステータス</dt>
-        <dd>
+      <div class="task-detail__info-row u-grid">
+        <dt class="task-detail__info-label">ステータス</dt>
+        <dd class="task-detail__info-value">
           <%= {
             "not_started" => "未着手",
             "in_progress" => "進行中",
@@ -39,9 +39,9 @@
           }.fetch(@task.status) %>
         </dd>
       </div>
-      <div>
-        <dt>優先度</dt>
-        <dd>
+      <div class="task-detail__info-row u-grid">
+        <dt class="task-detail__info-label">優先度</dt>
+        <dd class="task-detail__info-value">
           <%= {
             "high" => "高",
             "medium" => "中",
@@ -49,18 +49,18 @@
           }.fetch(@task.priority) %>
         </dd>
       </div>
-      <div>
-        <dt>担当者</dt>
-        <dd>
+      <div class="task-detail__info-row u-grid">
+        <dt class="task-detail__info-label">担当者</dt>
+        <dd class="task-detail__info-value">
           <%= @task.assignee_membership&.user&.name || "未設定" %>
         </dd>
       </div>
-      <div>
-        <dt>期限</dt>
-        <dd>
+      <div class="task-detail__info-row u-grid">
+        <dt class="task-detail__info-label">期限</dt>
+        <dd class="task-detail__info-value">
           <%= @task.due_date ? l(@task.due_date, format: :default) : "未設定" %>
           <% if @task.overdue? %>
-            <span class="is-overdue">（期限超過）</span>
+            <span class="task-detail__overdue">（期限超過）</span>
           <% end %>
         </dd>
       </div>
@@ -186,14 +186,14 @@
                             team_project_task_path(@team, @project, subtask),
                             class: "task-detail__back-link" %>
               </h3>
-              <dl class="task-detail__info">
-                <div>
-                  <dt>説明</dt>
-                  <dd><%= simple_format(subtask.description.presence || "未設定") %></dd>
+              <dl class="task-detail__info task-detail__info--subtask">
+                <div class="task-detail__info-row u-grid">
+                  <dt class="task-detail__info-label">説明</dt>
+                  <dd class="task-detail__info-value"><%= simple_format(subtask.description.presence || "未設定") %></dd>
                 </div>
-                <div>
-                  <dt>ステータス</dt>
-                  <dd>
+                <div class="task-detail__info-row u-grid">
+                  <dt class="task-detail__info-label">ステータス</dt>
+                  <dd class="task-detail__info-value">
                     <%= {
                       "not_started" => "未着手",
                       "in_progress" => "進行中",
@@ -201,9 +201,9 @@
                     }.fetch(subtask.status) %>
                   </dd>
                 </div>
-                <div>
-                  <dt>優先度</dt>
-                  <dd>
+                <div class="task-detail__info-row u-grid">
+                  <dt class="task-detail__info-label">優先度</dt>
+                  <dd class="task-detail__info-value">
                     <%= {
                       "high" => "高",
                       "medium" => "中",
@@ -211,18 +211,18 @@
                     }.fetch(subtask.priority) %>
                   </dd>
                 </div>
-                <div>
-                  <dt>担当者</dt>
-                  <dd>
+                <div class="task-detail__info-row u-grid">
+                  <dt class="task-detail__info-label">担当者</dt>
+                  <dd class="task-detail__info-value">
                     <%= subtask.assignee_membership&.user&.name || "未設定" %>
                   </dd>
                 </div>
-                <div>
-                  <dt>期限</dt>
-                  <dd>
+                <div class="task-detail__info-row u-grid">
+                  <dt class="task-detail__info-label">期限</dt>
+                  <dd class="task-detail__info-value">
                     <%= subtask.due_date ? l(subtask.due_date, format: :default) : "未設定" %>
                     <% if subtask.overdue? %>
-                      <span class="is-overdue">（期限超過）</span>
+                      <span class="task-detail__overdue">（期限超過）</span>
                     <% end %>
                   </dd>
                 </div>

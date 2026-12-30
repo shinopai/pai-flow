@@ -13,7 +13,7 @@
       data-task-kanban-can-manage-value="<%= policy(@project).reorder? %>"
       data-action="pointerdown->task-kanban#start"
       >
-      <header class="task-kanban__header">
+      <header class="task-kanban__header u-flex">
         <div>
           <h1 class="task-kanban__title">カンバン</h1>
           <p class="task-kanban__project-name">
@@ -47,22 +47,22 @@
           タスクはまだ登録されていません。
         </div>
       <% end %>
-      <div class="task-kanban__board">
+      <div class="task-kanban__board u-grid">
         <% statuses.each do |status, label| %>
           <section
             class="task-kanban__column"
             data-status="<%= status %>"
             aria-labelledby="kanban-heading-<%= status %>"
           >
-            <div class="task-kanban__column-header">
+            <div class="task-kanban__column-header u-flex">
               <h2 id="kanban-heading-<%= status %>">
                 <%= label %>
               </h2>
-              <span class="task-kanban__count">
+              <span class="task-kanban__count u-flex">
                 <%= @tasks_by_status.fetch(status, []).size %>
               </span>
             </div>
-            <div class="task-kanban__cards">
+            <div class="task-kanban__cards u-flex-column">
               <% @tasks_by_status.fetch(status, []).each do |task| %>
                 <article
                   class="task-kanban__card"
@@ -75,7 +75,7 @@
                   <% if policy(@project).reorder? %>
                     <button
                       type="button"
-                      class="task-list__drag-handle"
+                      class="task-list__drag-handle u-flex"
                       data-task-kanban-handle
                       aria-label="タスクをドラッグして移動"
                     >⠿</button>

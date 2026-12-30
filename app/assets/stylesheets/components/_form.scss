@@ -128,6 +128,21 @@ select.form__input {
   cursor: not-allowed;
 }
 
+.form__cancel {
+  display: block;
+  margin-top: space("md");
+  color: color("text-sub");
+  @include font-set("sm", 1.5, 0);
+  text-align: center;
+  text-decoration: none;
+}
+
+.form__cancel:hover,
+.form__cancel:focus-visible {
+  color: color("focus");
+  text-decoration: underline;
+}
+
 // フォーム入力エラー
 .form__error {
   margin-top: space("xs");

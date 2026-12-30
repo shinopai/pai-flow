@@ -5,6 +5,10 @@
   max-width: width("inner");
   margin: 0 auto;
   padding: space("xl") space("md");
+
+  @include max-screen("sm") {
+    padding: space("lg") space("md");
+  }
 }
 
 .project-list__header {
@@ -28,6 +32,10 @@
   color: color("text-main");
   @include font-set("2xl", 1.3, 0);
   font-weight: 700;
+
+  @include max-screen("sm") {
+    @include font-set("xl", 1.3, 0);
+  }
 }
 
 .project-list__description {
@@ -78,6 +86,10 @@
   background-color: color("bg-base");
   border: rem(1) solid color("muted");
   border-radius: radius("lg");
+
+  @include max-screen("sm") {
+    padding: space("md");
+  }
 }
 
 .project-list__search-field {
@@ -86,6 +98,11 @@
   margin-right: space("md");
   margin-bottom: space("md");
   vertical-align: top;
+
+  @include max-screen("sm") {
+    width: 100%;
+    margin-right: 0;
+  }
 }
 
 .project-list__search-label {
@@ -120,6 +137,11 @@
   align-items: center;
   gap: space("md");
   margin-top: space("sm");
+
+  @include max-screen("sm") {
+    align-items: stretch;
+    flex-direction: column;
+  }
 }
 
 .project-list__search-button {
@@ -134,6 +156,10 @@
   font-weight: 600;
   cursor: pointer;
   transition: opacity 0.2s ease;
+
+  @include max-screen("sm") {
+    width: 100%;
+  }
 }
 
 .project-list__search-button:hover,
@@ -147,6 +173,10 @@
   text-decoration: none;
   transition: color 0.2s ease;
   margin-left: space("sm");
+
+  @include max-screen("sm") {
+    text-align: center;
+  }
 }
 
 .project-list__reset-link:hover,
@@ -165,6 +195,10 @@
   background-color: color("bg-base");
   border: rem(1) solid color("muted");
   border-radius: radius("lg");
+
+  @include max-screen("sm") {
+    padding: space("md");
+  }
 }
 
 .project-list__main {
@@ -261,6 +295,11 @@
   margin-right: space("xl");
   margin-bottom: space("xs");
   vertical-align: top;
+
+  @include max-screen("sm") {
+    display: block;
+    margin-right: 0;
+  }
 }
 
 .project-list__meta-label {
@@ -300,6 +339,10 @@
 .project-list__pagination {
   margin-top: space("xl");
   text-align: center;
+
+  @include max-screen("sm") {
+    text-align: center;
+  }
 }
 
 .project-list__page-link {
@@ -313,6 +356,10 @@
   @include font-set("sm", 1.5, 0);
   text-decoration: none;
   transition: background-color 0.2s ease;
+
+  @include max-screen("sm") {
+    margin: space("xs");
+  }
 }
 
 .project-list__page-link:hover,
@@ -356,10 +403,19 @@
   max-width: width("inner");
   margin: 0 auto;
   padding: space("xl") space("md");
+
+  @include max-screen("sm") {
+    padding: space("lg") space("md");
+  }
 }
 
 .project-detail__header {
   margin-bottom: space("xl");
+
+  @include max-screen("sm") {
+    flex-direction: column;
+    gap: space("md");
+  }
 }
 
 .project-detail__heading {
@@ -385,6 +441,10 @@
   @include font-set("2xl", 1.3, 0);
   font-weight: 700;
   overflow-wrap: anywhere;
+
+  @include max-screen("sm") {
+    @include font-set("xl", 1.3, 0);
+  }
 }
 
 .project-detail__archive-label {
@@ -454,6 +514,10 @@
   background-color: color("bg-base");
   border: rem(1) solid color("muted");
   border-radius: radius("lg");
+
+  @include max-screen("sm") {
+    padding: space("md");
+  }
 }
 
 .project-detail__section-title {
@@ -518,6 +582,9 @@
   align-items: center;
   justify-content: space-between;
   margin-bottom: space("lg");
+  @include max-screen("sm") {
+    flex-wrap: wrap;
+  }
 }
 
 .project-detail__section-heading .project-detail__section-title {
@@ -550,6 +617,10 @@
   align-items: center;
   justify-content: space-between;
   gap: space("md");
+
+  @include max-screen("sm") {
+    align-items: flex-start;
+  }
 }
 
 .project-detail__task-title {
@@ -571,12 +642,20 @@
   margin-left: space("lg");
   padding-left: space("md");
   border-left: rem(2) solid color("muted");
+
+  @include max-screen("sm") {
+    margin-left: space("sm");
+  }
 }
 
 .project-detail__subtask-item {
   align-items: center;
   justify-content: space-between;
   gap: space("md");
+
+  @include max-screen("sm") {
+    align-items: flex-start;
+  }
 }
 
 .project-detail__subtask-title {
@@ -598,79 +677,4 @@
   border-radius: radius("md");
   @include font-set("sm", 1.6, 0);
   text-align: center;
-}
-
-@include max-screen("sm") {
-  .project-list {
-    padding: space("lg") space("md");
-  }
-
-  .project-list__title {
-    @include font-set("xl", 1.3, 0);
-  }
-
-  .project-list__item {
-    padding: space("md");
-  }
-
-  .project-list__search {
-    padding: space("md");
-  }
-
-  .project-list__search-field {
-    width: 100%;
-    margin-right: 0;
-  }
-
-  .project-list__search-actions {
-    align-items: stretch;
-    flex-direction: column;
-  }
-
-  .project-list__search-button {
-    width: 100%;
-  }
-
-  .project-list__reset-link {
-    text-align: center;
-  }
-
-  .project-list__meta-item {
-    display: block;
-    margin-right: 0;
-  }
-
-  .project-list__pagination {
-    text-align: center;
-  }
-
-  .project-list__page-link {
-    margin: space("xs");
-  }
-
-  .project-detail {
-    padding: space("lg") space("md");
-  }
-
-  .project-detail__header {
-    flex-direction: column;
-    gap: space("md");
-  }
-
-  .project-detail__title {
-    @include font-set("xl", 1.3, 0);
-  }
-
-  .project-detail__section {
-    padding: space("md");
-  }
-
-  .project-detail__task-main,
-  .project-detail__subtask-item {
-    align-items: flex-start;
-  }
-
-  .project-detail__subtasks {
-    margin-left: space("sm");
-  }
 }

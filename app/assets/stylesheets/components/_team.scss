@@ -78,6 +78,9 @@
 	flex-shrink: 0;
 	flex-wrap: wrap;
 	gap: space('sm');
+  @include max-screen('sm') {
+    flex-shrink: unset;
+  }
 }
 
 .team-dashboard__settings-link {

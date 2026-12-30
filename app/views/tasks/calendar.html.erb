@@ -11,6 +11,8 @@
       class="task-calendar"
       data-controller="calendar"
       data-calendar-can-manage-value="<%= can_manage %>"
+      data-calendar-previous-month-url-value="<%= team_project_calendar_path(@team, @project, month: @month.prev_month.strftime("%Y-%m")) %>"
+      data-calendar-next-month-url-value="<%= team_project_calendar_path(@team, @project, month: @month.next_month.strftime("%Y-%m")) %>"
       data-action="
         pointerdown->calendar#pointerDown
       click->calendar#click
@@ -20,7 +22,7 @@
       dragend->calendar#dragEnd
       "
       >
-      <header class="task-calendar__header">
+      <header class="task-calendar__header u-flex">
         <div>
           <h1 class="task-calendar__title">カレンダー</h1>
           <p class="task-calendar__project-name">
@@ -38,44 +40,69 @@
                     class: "task-calendar__back-link",
                     data: { turbo_frame: "_top" } %>
       </header>
-      <div class="task-calendar__navigation">
+      <div class="task-calendar__navigation u-flex">
         <%= link_to "前月",
                     team_project_calendar_path(
                       @team,
                       @project,
                       month: @month.prev_month.strftime("%Y-%m")
                     ),
-                    class: "task-calendar__month-link" %>
-        <h2 class="task-calendar__month-title">
+                    class: "task-calendar__month-link",
+                    data: { calendar_month_navigation: true } %>
+        <button
+          type="button"
+          class="task-calendar__month-link"
+          data-calendar-week-navigation
+          data-action="calendar#previousWeek"
+          hidden
+        >
+          前週
+        </button>
+        <h2
+          class="task-calendar__month-title"
+          data-calendar-month-title="<%= l(@month, format: "%Y年%m月") %>"
+        >
           <%= l(@month, format: "%Y年%m月") %>
         </h2>
+        <button
+          type="button"
+          class="task-calendar__month-link"
+          data-calendar-week-navigation
+          data-action="calendar#nextWeek"
+          hidden
+        >
+          翌週
+        </button>
         <%= link_to "翌月",
                     team_project_calendar_path(
                       @team,
                       @project,
                       month: @month.next_month.strftime("%Y-%m")
                     ),
-                    class: "task-calendar__month-link" %>
+                    class: "task-calendar__month-link",
+                    data: { calendar_month_navigation: true } %>
       </div>
       <p
         class="task-calendar__status"
         data-calendar-status
         aria-live="polite"
       ></p>
-      <% unless @month_has_tasks %>
-        <div class="task-list__empty">
-          この月に期限が設定されたタスクはありません。
-        </div>
-      <% end %>
+      <div
+        class="task-list__empty"
+        data-calendar-empty
+        hidden
+      >
+        この月に期限が設定されたタスクはありません。
+      </div>
       <% weekdays = %w[日 月 火 水 木 金 土] %>
-      <div class="task-calendar__weekdays">
+      <div class="task-calendar__weekdays u-grid">
         <% weekdays.each do |weekday| %>
           <div class="task-calendar__weekday">
             <%= weekday %>
           </div>
         <% end %>
       </div>
-      <div class="task-calendar__grid">
+      <div class="task-calendar__grid u-grid">
         <% (@calendar_start_date..@calendar_end_date).each do |date| %>
           <% day_tasks = @calendar_tasks_by_date.fetch(date, []) %>
           <section
@@ -89,7 +116,7 @@
             <h3 class="task-calendar__day-number">
               <%= date.day %>
             </h3>
-            <div class="task-calendar__day-tasks">
+            <div class="task-calendar__day-tasks u-flex-column">
               <% day_tasks.each do |task| %>
                 <%= link_to team_project_task_path(@team, @project, task),
                             class: "task-calendar__task",
