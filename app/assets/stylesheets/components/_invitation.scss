@@ -5,6 +5,10 @@
   max-width: width("small-inner");
   margin: 0 auto;
   padding: space("xl") space("md");
+
+  @include max-screen("sm") {
+    padding: space("lg") space("sm");
+  }
 }
 
 .invitation-list__header {
@@ -55,6 +59,10 @@
   border: 1px solid color("muted");
   border-radius: radius("lg");
   background-color: color("bg-base");
+
+  @include max-screen("sm") {
+    padding: space("md");
+  }
 }
 
 .invitation-list__section-title {
@@ -129,6 +137,10 @@
   max-width: width("small-inner");
   margin: 0 auto;
   padding: space("xl") space("md");
+
+  @include max-screen("sm") {
+    padding: space("lg") space("sm");
+  }
 }
 
 .invitation-detail__header {
@@ -151,6 +163,10 @@
   border: 1px solid color("muted");
   border-radius: radius("lg");
   background-color: color("bg-base");
+
+  @include max-screen("sm") {
+    padding: space("md");
+  }
 }
 
 .invitation-detail__list {
@@ -185,6 +201,11 @@
   display: inline-block;
   margin-right: space("sm");
   margin-bottom: space("sm");
+
+  @include max-screen("sm") {
+    display: block;
+    margin-right: 0;
+  }
 }
 
 .invitation-detail__accept-button,
@@ -194,6 +215,10 @@
   border-radius: radius("md");
   cursor: pointer;
   @include font-set("sm", 1.5);
+
+  @include max-screen("sm") {
+    width: 100%;
+  }
 }
 
 .invitation-detail__accept-button {
@@ -246,33 +271,4 @@
 .invitation-detail__back-link:focus-visible {
   outline: 2px solid color("focus");
   outline-offset: 3px;
-}
-
-// レスポンシブ
-@include max-screen("sm") {
-  .invitation-list {
-    padding: space("lg") space("sm");
-  }
-
-  .invitation-list__section {
-    padding: space("md");
-  }
-
-  .invitation-detail {
-    padding: space("lg") space("sm");
-  }
-
-  .invitation-detail__section {
-    padding: space("md");
-  }
-
-  .invitation-detail__action-form {
-    display: block;
-    margin-right: 0;
-  }
-
-  .invitation-detail__accept-button,
-  .invitation-detail__decline-button {
-    width: 100%;
-  }
 }

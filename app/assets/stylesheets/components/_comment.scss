@@ -15,6 +15,10 @@
   background-color: color("bg-sub");
   border: rem(1) solid color("muted");
   border-radius: radius("md");
+
+  @include max-screen("sm") {
+    padding: space("md");
+  }
 }
 
 .comment__header {
@@ -23,6 +27,10 @@
   flex-wrap: wrap;
   gap: space("sm");
   margin-bottom: space("md");
+
+  @include max-screen("sm") {
+    align-items: flex-start;
+  }
 }
 
 .comment__author {
@@ -53,6 +61,10 @@
 .comment__actions {
   align-items: center;
   gap: space("sm");
+
+  @include max-screen("sm") {
+    flex-wrap: wrap;
+  }
 }
 
 .comment__edit summary {
@@ -132,19 +144,4 @@
   color: color("text-main");
   @include font-set("base", 1.5, 0);
   font-weight: 700;
-}
-
-// スマートフォン
-@include max-screen("sm") {
-  .comment {
-    padding: space("md");
-  }
-
-  .comment__header {
-    align-items: flex-start;
-  }
-
-  .comment__actions {
-    flex-wrap: wrap;
-  }
 }

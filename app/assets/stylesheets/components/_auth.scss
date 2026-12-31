@@ -19,6 +19,10 @@
   padding: space("xl");
   background-color: color("bg-base");
   border-radius: radius("lg");
+
+  @include max-screen("sm") {
+    padding: space("lg");
+  }
 }
 
 .auth-form__title {
@@ -78,6 +82,10 @@
   padding: space("xl");
   background-color: color("bg-base");
   border-radius: radius("lg");
+
+  @include max-screen("sm") {
+    padding: space("lg");
+  }
 }
 
 .auth-profile__title {
@@ -85,15 +93,4 @@
   color: color("text-main");
   @include font-set("xl", 1.4, 0);
   font-weight: 700;
-}
-
-// スマートフォン対応
-@include max-screen("sm") {
-  .auth-form {
-    padding: space("lg");
-  }
-
-  .auth-profile {
-    padding: space("lg");
-  }
 }

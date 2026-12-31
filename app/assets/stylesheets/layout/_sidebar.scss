@@ -120,15 +120,15 @@ $drawer-top: var(--drawer-top, 104px);
   display: none;
 }
 
-@include max-screen("md") {
-
-  // サイドバーが出ないページではトグルも隠す
-  .main-area:not(:has(.sidebar)) .sidebar__drawer-toggle {
+// ドロワー開閉（md以下）
+.main-area:not(:has(.sidebar)) .sidebar__drawer-toggle {
+  @include max-screen("md") {
     display: none;
   }
+}
 
-  // ドロワーボタン
-  .sidebar__drawer-toggle {
+.sidebar__drawer-toggle {
+  @include max-screen("md") {
     position: fixed;
     top: $drawer-top;
     left: 0;
@@ -147,9 +147,10 @@ $drawer-top: var(--drawer-top, 104px);
     cursor: pointer;
     transition: left 0.25s ease;
   }
+}
 
-  // ドロワー背景
-  .sidebar__drawer-backdrop {
+.sidebar__drawer-backdrop {
+  @include max-screen("md") {
     position: fixed;
     top: $drawer-top;
     right: 0;
@@ -162,33 +163,41 @@ $drawer-top: var(--drawer-top, 104px);
     pointer-events: none;
     transition: opacity 0.2s ease;
   }
+}
 
-  // チェックONでサイドバーを表示
-  .main-area:has(.sidebar__drawer-checkbox:checked) .sidebar {
+.main-area:has(.sidebar__drawer-checkbox:checked) .sidebar {
+  @include max-screen("md") {
     transform: translateX(0);
   }
+}
 
-  // チェックONで背景を表示
-  .main-area:has(.sidebar__drawer-checkbox:checked) .sidebar__drawer-backdrop {
+.main-area:has(.sidebar__drawer-checkbox:checked) .sidebar__drawer-backdrop {
+  @include max-screen("md") {
     opacity: 1;
     pointer-events: auto;
   }
+}
 
-  // チェックONでドロワーボタンを移動
-  .main-area:has(.sidebar__drawer-checkbox:checked) .sidebar__drawer-toggle {
+.main-area:has(.sidebar__drawer-checkbox:checked) .sidebar__drawer-toggle {
+  @include max-screen("md") {
     left: width("sidebar");
   }
+}
 
-  // ドロワーボタンのアイコンを変形
-  .main-area:has(.sidebar__drawer-checkbox:checked) .sidebar__drawer-toggle span:nth-child(1) {
+.main-area:has(.sidebar__drawer-checkbox:checked) .sidebar__drawer-toggle span:nth-child(1) {
+  @include max-screen("md") {
     transform: translateY(7px) rotate(45deg);
   }
+}
 
-  .main-area:has(.sidebar__drawer-checkbox:checked) .sidebar__drawer-toggle span:nth-child(2) {
+.main-area:has(.sidebar__drawer-checkbox:checked) .sidebar__drawer-toggle span:nth-child(2) {
+  @include max-screen("md") {
     opacity: 0;
   }
+}
 
-  .main-area:has(.sidebar__drawer-checkbox:checked) .sidebar__drawer-toggle span:nth-child(3) {
+.main-area:has(.sidebar__drawer-checkbox:checked) .sidebar__drawer-toggle span:nth-child(3) {
+  @include max-screen("md") {
     transform: translateY(-7px) rotate(-45deg);
   }
 }
