@@ -33,6 +33,20 @@ RSpec.describe User, type: :model do
       expect(user.errors[:name]).to be_present
     end
 
+    it "メールアドレスが空の場合は無効であること" do
+      user = build(:user, email: nil)
+
+      expect(user).not_to be_valid
+      expect(user.errors[:email]).to be_present
+    end
+
+    it "メールアドレスの形式が不正な場合は無効であること" do
+      user = build(:user, email: "invalid-email")
+
+      expect(user).not_to be_valid
+      expect(user.errors[:email]).to be_present
+    end
+
     it "メールアドレスの前後の空白を除去し小文字に統一すること" do
       user = build(:user, email: " TEST@EXAMPLE.COM ")
 
@@ -47,6 +61,28 @@ RSpec.describe User, type: :model do
 
       expect(duplicate_user).not_to be_valid
       expect(duplicate_user.errors[:email]).to be_present
+    end
+
+    it "パスワードが空の場合は無効であること" do
+      user = build(:user, password: nil, password_confirmation: nil)
+
+      expect(user).not_to be_valid
+      expect(user.errors[:password]).to be_present
+    end
+
+    it "パスワードが8文字未満の場合は無効であること" do
+      user = build(:user, password: "1234567", password_confirmation: "1234567")
+
+      expect(user).not_to be_valid
+      expect(user.errors[:password]).to be_present
+    end
+
+    it "パスワードが128文字を超える場合は無効であること" do
+      password = "a" * 129
+      user = build(:user, password:, password_confirmation: password)
+
+      expect(user).not_to be_valid
+      expect(user.errors[:password]).to be_present
     end
 
     it "パスワード確認が空の場合は無効であること" do
@@ -135,6 +171,66 @@ RSpec.describe User, type: :model do
 
       expect(user.reload.confirmation_instructions_sent_at)
         .to be_within(1.second).of(Time.current)
+    end
+  end
+
+  describe "confirmable" do
+    it "メールアドレス未確認のユーザーは認証できないこと" do
+      user = create(:user, confirmed_at: nil)
+
+      expect(user).not_to be_active_for_authentication
+    end
+
+    it "確認期限内であればメールアドレスを確認できること" do
+      user = create(:user, confirmed_at: nil)
+      user.update_column(:confirmation_sent_at, 2.days.ago)
+
+      expect(user.confirm).to be(true)
+      expect(user.reload).to be_confirmed
+    end
+
+    it "確認期限を過ぎるとメールアドレスを確認できないこと" do
+      user = create(:user, confirmed_at: nil)
+      user.update_column(:confirmation_sent_at, 4.days.ago)
+
+      expect(user.confirm).to be(false)
+      expect(user.reload).not_to be_confirmed
+    end
+  end
+
+  describe "lockable" do
+    it "認証失敗が5回に達するとアカウントがロックされること" do
+      user = create(:user, confirmed_at: Time.current)
+
+      5.times do
+        user.valid_for_authentication? { false }
+      end
+
+      expect(user.reload).to be_access_locked
+    end
+
+    it "ロックから30分経過するとアカウントが解除されること" do
+      user = create(:user, confirmed_at: Time.current)
+      user.lock_access!
+      user.update!(locked_at: 31.minutes.ago)
+
+      user.valid_for_authentication? { true }
+
+      expect(user.reload).not_to be_access_locked
+    end
+  end
+
+  describe "recoverable" do
+    it "パスワード再設定の有効期限内であれば有効であること" do
+      user = build(:user, reset_password_sent_at: 5.hours.ago)
+
+      expect(user.reset_password_period_valid?).to be(true)
+    end
+
+    it "パスワード再設定の有効期限を過ぎると無効になること" do
+      user = build(:user, reset_password_sent_at: 7.hours.ago)
+
+      expect(user.reset_password_period_valid?).to be(false)
     end
   end
 
