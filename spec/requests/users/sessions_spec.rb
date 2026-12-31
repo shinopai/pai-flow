@@ -14,7 +14,11 @@ RSpec.describe "Users::Sessions", type: :request do
         )
       end
 
-      it "ログインに成功し、Welcome画面へ遷移すること" do
+      it "最後に選択した有効なチームのダッシュボードへ遷移すること" do
+        team = create(:team)
+        create(:team_membership, team: team, user: user)
+        user.update!(last_selected_team: team)
+
         post user_session_path,
              params: {
                user: {
@@ -23,9 +27,91 @@ RSpec.describe "Users::Sessions", type: :request do
                }
              }
 
-        expect(response).to redirect_to("/")
+        expect(response).to redirect_to(team_path(team))
+        expect(user.reload.last_selected_team_id).to eq(team.id)
+      end
+
+      it "選択中のチームが無効な場合、別の有効なチームを選択して遷移すること" do
+        invalid_team = create(:team)
+        active_team = create(:team)
+
+        create(
+          :team_membership,
+          team: invalid_team,
+          user: user,
+          status: "left",
+          left_at: Time.current
+        )
+
+        create(
+          :team_membership,
+          team: active_team,
+          user: user
+        )
+
+        user.update!(last_selected_team: invalid_team)
+
+        post user_session_path,
+             params: {
+               user: {
+                 email: user.email,
+                 password: "password123"
+               }
+             }
+
+        expect(response).to redirect_to(team_path(active_team))
+        expect(user.reload.last_selected_team_id).to eq(active_team.id)
+      end
+
+      it "有効なチーム所属がない場合、招待一覧へ遷移すること" do
+        post user_session_path,
+             params: {
+               user: {
+                 email: user.email,
+                 password: "password123"
+               }
+             }
+
+        expect(response).to redirect_to(invitations_path)
+        expect(user.reload.last_selected_team_id).to be_nil
+      end
+
+      it "選択中のチームが無効で他に有効なチームがない場合、選択を解除して招待一覧へ遷移すること" do
+        invalid_team = create(:team)
+
+        create(
+          :team_membership,
+          team: invalid_team,
+          user: user,
+          status: "left",
+          left_at: Time.current
+        )
+
+        user.update!(last_selected_team: invalid_team)
+
+        post user_session_path,
+             params: {
+               user: {
+                 email: user.email,
+                 password: "password123"
+               }
+             }
+
+        expect(response).to redirect_to(invitations_path)
+        expect(user.reload.last_selected_team_id).to be_nil
+      end
+
+      it "ログイン後に認証が必要なページへアクセスできること" do
+        post user_session_path,
+             params: {
+               user: {
+                 email: user.email,
+                 password: "password123"
+               }
+             }
 
         get edit_user_registration_path
+
         expect(response).to have_http_status(:ok)
       end
 
@@ -119,7 +205,7 @@ RSpec.describe "Users::Sessions", type: :request do
                  }
                }
 
-          expect(response).to redirect_to("/")
+          expect(response).to redirect_to(invitations_path)
           expect(user.reload.access_locked?).to be(false)
           expect(user.failed_attempts).to eq(0)
         end
@@ -168,7 +254,7 @@ RSpec.describe "Users::Sessions", type: :request do
              }
            }
 
-      expect(response).to redirect_to("/")
+      expect(response).to redirect_to(invitations_path)
     end
 
     it "ログアウトに成功し、ログイン画面へ遷移すること" do

@@ -1,0 +1,50 @@
+<% content_for :title, "チーム一覧 | PaiFlow" %>
+<section class="team-list">
+  <header class="team-list__header u-flex">
+    <div class="team-list__heading">
+      <p class="team-list__eyebrow">TEAM WORKSPACE</p>
+      <h1 class="team-list__title">チーム一覧</h1>
+      <p class="team-list__description">
+        所属しているチームを確認し、利用するチームを選択できます。
+      </p>
+    </div>
+    <%= link_to "チームを作成",
+                new_team_path,
+                class: "team-list__create-link" %>
+  </header>
+  <% if @teams.any? %>
+    <ul class="team-list__items">
+      <% @teams.each do |team| %>
+        <li class="team-list__item">
+          <div class="team-list__main">
+            <div class="team-list__title-row u-flex">
+              <h2 class="team-list__name">
+                <%= team.name %>
+              </h2>
+              <% if team.id == current_user.last_selected_team_id %>
+                <span class="team-list__status">
+                  選択中
+                </span>
+              <% end %>
+            </div>
+            <% unless team.id == current_user.last_selected_team_id %>
+              <%= button_to "このチームを選択",
+                            select_team_path(team),
+                            method: :post,
+                            class: "team-list__select-button" %>
+            <% end %>
+          </div>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <div class="team-list__empty">
+      <h2 class="team-list__empty-title">
+        所属しているチームはありません
+      </h2>
+      <p class="team-list__empty-description">
+        チームを作成すると、ここに表示されます。
+      </p>
+    </div>
+  <% end %>
+</section>

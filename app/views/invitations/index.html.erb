@@ -5,6 +5,9 @@
     <p class="invitation-list__description">
       自分宛てに届いているチームへの招待を確認できます。
     </p>
+    <%= link_to "チームを作成する",
+                new_team_path,
+                class: "invitation-list__create-link" %>
   </header>
   <section class="invitation-list__section">
     <h2 class="invitation-list__section-title">

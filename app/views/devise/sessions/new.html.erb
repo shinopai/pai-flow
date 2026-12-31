@@ -1,7 +1,6 @@
 <section class="auth-form" aria-labelledby="auth-form-title">
   <h1 class="auth-form__title" id="auth-form-title">ログイン</h1>
-
-  <%= form_for(resource, as: resource_name, url: session_path(resource_name), html: { class: "form u-flex-column", novalidate: true }) do |f| %>
+  <%= form_for(resource, as: resource_name, url: session_path(resource_name), html: { class: "form u-flex-column", novalidate: true, data: { turbo: false } }) do |f| %>
     <div class="form__group">
       <%= f.label :email, "メールアドレス", class: "form__label" %>
       <%= f.email_field :email,
@@ -10,7 +9,6 @@
                         required: true,
                         class: "form__input" %>
     </div>
-
     <div class="form__group">
       <%= f.label :password, "パスワード", class: "form__label" %>
       <%= f.password_field :password,
@@ -18,12 +16,10 @@
                            required: true,
                            class: "form__input" %>
     </div>
-
     <div class="form__actions">
       <%= f.submit "ログイン", class: "form__submit" %>
     </div>
   <% end %>
-
   <div class="auth-form__links">
     <%= render "devise/shared/links" %>
   </div>

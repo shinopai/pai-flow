@@ -732,3 +732,143 @@
     }
   }
 }
+
+// チーム一覧
+.team-list {
+  max-width: width('inner');
+  margin: 0 auto;
+  padding: space('xl') space('md');
+
+  @include max-screen('sm') {
+    padding: space('lg') space('md');
+  }
+}
+
+.team-list__header {
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: space('md');
+  margin-bottom: space('xl');
+
+  @include max-screen('sm') {
+    flex-wrap: wrap;
+  }
+}
+
+.team-list__heading {
+  min-width: 0;
+}
+
+.team-list__eyebrow {
+  margin-bottom: space('xs');
+  color: color('text-sub');
+  @include font-set('xs', 1.4, 0.08em);
+  font-weight: 700;
+}
+
+.team-list__title {
+  margin-bottom: space('sm');
+  color: color('text-main');
+  @include font-set('2xl', 1.3, 0);
+  font-weight: 700;
+
+  @include max-screen('sm') {
+    @include font-set('xl', 1.3, 0);
+  }
+}
+
+.team-list__description {
+  color: color('text-sub');
+  @include font-set('sm', 1.6, 0);
+}
+
+.team-list__create-link,
+.team-list__select-button {
+  display: inline-block;
+  flex-shrink: 0;
+  padding: space('sm') space('md');
+  border: 1px solid color('muted');
+  border-radius: radius('md');
+  color: color('text-sub');
+  @include font-set('sm', 1.5, 0);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.team-list__create-link:hover,
+.team-list__select-button:hover {
+  background-color: color('bg-sub');
+  color: color('text-main');
+}
+
+.team-list__items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.team-list__item {
+  margin-bottom: space('md');
+  padding: space('lg');
+  background-color: color('bg-base');
+  border: 1px solid color('muted');
+  border-radius: radius('lg');
+
+  @include max-screen('sm') {
+    padding: space('md');
+  }
+}
+
+.team-list__main {
+  width: 100%;
+}
+
+.team-list__title-row {
+  align-items: center;
+  flex-wrap: wrap;
+  gap: space('sm');
+  margin-bottom: space('md');
+}
+
+.team-list__name {
+  margin: 0;
+  color: color('text-main');
+  @include font-set('lg', 1.5, 0);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.team-list__status {
+  display: inline-block;
+  flex-shrink: 0;
+  padding: space('xs') space('sm');
+  color: color('focus');
+  background-color: color('bg-sub');
+  border-radius: radius('full');
+  @include font-set('xs', 1.5, 0);
+  font-weight: 600;
+}
+
+.team-list__select-button {
+  background-color: color('bg-base');
+}
+
+.team-list__empty {
+  padding: space('2xl') space('lg');
+  background-color: color('bg-base');
+  border: 1px solid color('muted');
+  border-radius: radius('lg');
+  text-align: center;
+}
+
+.team-list__empty-title {
+  margin-bottom: space('sm');
+  color: color('text-main');
+  @include font-set('base', 1.5, 0);
+  font-weight: 600;
+}
+
+.team-list__empty-description {
+  color: color('text-sub');
+  @include font-set('sm', 1.6, 0);
+}

@@ -153,6 +153,25 @@
   white-space: nowrap;
 }
 
+.header__team-list-link {
+  margin-top: space("xs");
+  padding-top: space("md");
+  color: color("focus");
+  border-top: 1px solid color("muted");
+  font-weight: 700;
+
+  &::after {
+    content: "→";
+    margin-left: space("xs");
+  }
+
+  &:hover,
+  &:focus-visible {
+    color: color("focus");
+    background-color: color("bg-sub");
+  }
+}
+
 .header__team-create-link {
   font-weight: 700;
 

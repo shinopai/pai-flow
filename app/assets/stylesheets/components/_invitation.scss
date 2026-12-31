@@ -22,6 +22,34 @@
   @include font-set("sm", 1.6);
 }
 
+.invitation-list__create-link {
+  display: inline-block;
+  margin-top: space("lg");
+  padding: space("sm") space("lg");
+  color: color("bg-base");
+  background-color: color("focus");
+  border: 1px solid color("focus");
+  border-radius: radius("md");
+  @include font-set("sm", 1.5);
+  font-weight: 700;
+  text-decoration: none;
+  transition: opacity 0.2s;
+
+  &:hover {
+    opacity: 0.85;
+  }
+
+  &:focus-visible {
+    outline: rem(2) solid color("focus");
+    outline-offset: rem(2);
+  }
+
+  @include max-screen("sm") {
+    display: block;
+    text-align: center;
+  }
+}
+
 .invitation-list__section {
   padding: space("lg");
   border: 1px solid color("muted");

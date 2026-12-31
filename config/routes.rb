@@ -21,7 +21,7 @@ Rails.application.routes.draw do
         as: :edit_user_registration
 
     patch "/users",
-          to: "users/registrations#update"
+         to: "users/registrations#update"
   end
 
   patch "/users/task_display_preferences",
@@ -111,7 +111,7 @@ Rails.application.routes.draw do
     end
   end
 
-  root "teams#index"
+  root to: redirect("/teams")
 end
 
 # rubocop:enable Metrics/BlockLength

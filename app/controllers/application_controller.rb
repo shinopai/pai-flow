@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 class ApplicationController < ActionController::Base
   include Pundit::Authorization
 
@@ -24,6 +26,25 @@ class ApplicationController < ActionController::Base
     devise_parameter_sanitizer.permit(:sign_up, keys: [:name])
   end
 
+  def after_sign_in_path_for(resource)
+    active_memberships =
+      resource.team_memberships.active
+              .includes(:team)
+              .order(:team_id)
+
+    selected_membership =
+      active_memberships.find_by(team_id: resource.last_selected_team_id) if
+        resource.last_selected_team_id.present?
+
+    membership = selected_membership || active_memberships.first
+
+    if resource.last_selected_team_id != membership&.team_id
+      resource.update!(last_selected_team: membership&.team)
+    end
+
+    membership ? team_path(membership.team) : invitations_path
+  end
+
   def after_sign_out_path_for(_resource_or_scope)
     new_user_session_path
   end
@@ -36,6 +57,8 @@ class ApplicationController < ActionController::Base
 
   def set_header_team_memberships
     @header_team_memberships =
-      current_user.team_memberships.active.includes(:team)
+      current_user.team_memberships.active
+                  .includes(:team)
+                  .order(:team_id)
   end
 end

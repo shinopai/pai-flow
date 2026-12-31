@@ -6,8 +6,7 @@ class TeamsController < ApplicationController
 
   def index
     authorize Team, :index?
-    @teams = policy_scope(Team)
-    head :ok
+    @teams = policy_scope(Team).order(:id)
   end
 
   def show
