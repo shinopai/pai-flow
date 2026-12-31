@@ -17,7 +17,8 @@
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
   </head>
-  <body data-controller="sidebar-drawer" data-sidebar-drawer-offset-value="0">
+  <body data-controller="sidebar-drawer confirm-dialog"
+        data-sidebar-drawer-offset-value="0">
     <div data-sidebar-drawer-target="header">
       <%= render "shared/header" %>
     </div>
@@ -52,5 +53,6 @@
         </main>
       </div>
     </div>
+    <%= render "shared/confirm_dialog" %>
   </body>
 </html>

@@ -1,0 +1,41 @@
+<dialog
+  class="confirm-dialog"
+  data-confirm-dialog-target="dialog"
+  data-action="
+    cancel->confirm-dialog#handleCancel
+  click->confirm-dialog#handleDialogClick
+  "
+  aria-labelledby="confirm-dialog-title"
+  aria-describedby="confirm-dialog-message"
+  >
+  <div class="confirm-dialog__content">
+    <h2
+      id="confirm-dialog-title"
+      class="confirm-dialog__title"
+    >
+      操作の確認
+    </h2>
+    <p
+      id="confirm-dialog-message"
+      class="confirm-dialog__message"
+      data-confirm-dialog-target="message"
+    ></p>
+    <div class="confirm-dialog__actions u-flex">
+      <button
+        type="button"
+        class="confirm-dialog__button confirm-dialog__button--cancel"
+        data-action="confirm-dialog#cancel"
+        autofocus
+      >
+        キャンセル
+      </button>
+      <button
+        type="button"
+        class="confirm-dialog__button confirm-dialog__button--confirm"
+        data-action="confirm-dialog#confirm"
+      >
+        実行する
+      </button>
+    </div>
+  </div>
+</dialog>
