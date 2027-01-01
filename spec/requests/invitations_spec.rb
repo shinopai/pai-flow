@@ -133,6 +133,14 @@ RSpec.describe "Invitations", type: :request do
         end
       end
     end
+
+    context "ログインしていない場合" do
+      it "ログイン画面へリダイレクトする" do
+        get team_invitations_path(team)
+
+        expect(response).to redirect_to(new_user_session_path)
+      end
+    end
   end
 
   describe "DELETE /teams/:team_id/invitations/:id" do
@@ -204,6 +212,119 @@ RSpec.describe "Invitations", type: :request do
         end
       end
     end
+
+    context "ログインしていない場合" do
+      it "ログイン画面へリダイレクトする" do
+        delete team_invitation_path(team, invitation)
+
+        expect(response).to redirect_to(new_user_session_path)
+        expect(invitation.reload.status).to eq("pending")
+      end
+    end
+  end
+
+  describe "GET /invitations" do
+    let!(:own_invitation) do
+      create(:invitation, team: team, invited_by: owner, invitee: invitee)
+    end
+
+    let!(:another_user) { create(:user, confirmed_at: Time.current) }
+    let!(:another_team) { create(:team) }
+    let!(:another_owner) { create(:user, confirmed_at: Time.current) }
+
+    let!(:another_invitation) do
+      create(
+        :invitation,
+        team: another_team,
+        invited_by: another_owner,
+        invitee: another_user
+      )
+    end
+
+    let!(:accepted_invitation) do
+      create(
+        :invitation,
+        team: another_team,
+        invited_by: another_owner,
+        invitee: invitee,
+        status: "accepted",
+        responded_at: Time.current
+      )
+    end
+
+    before do
+      create(
+        :team_membership,
+        team: another_team,
+        user: another_owner,
+        role: "owner"
+      )
+    end
+
+    it "自分宛てのpending招待だけを一覧表示する" do
+      sign_in(invitee)
+      get invitations_path
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include(own_invitation.email)
+      expect(response.body).not_to include(another_user.email)
+      expect(response.body).not_to include(accepted_invitation.id.to_s)
+    end
+
+    it "ログインしていない場合はログイン画面へリダイレクトする" do
+      get invitations_path
+
+      expect(response).to redirect_to(new_user_session_path)
+    end
+  end
+
+  describe "GET /invitations/:id" do
+    let!(:invitation) do
+      create(:invitation, team: team, invited_by: owner, invitee: invitee)
+    end
+
+    context "招待対象者の場合" do
+      it "招待詳細を表示する" do
+        sign_in(invitee)
+
+        get invitation_path(invitation)
+
+        expect(response).to have_http_status(:ok)
+      end
+    end
+
+    context "招待対象者以外の場合" do
+      it "招待詳細を閲覧できず403を返す" do
+        other_user = create(:user, confirmed_at: Time.current)
+
+        sign_in(other_user)
+
+        get invitation_path(invitation)
+
+        expect(response).to have_http_status(:forbidden)
+      end
+    end
+
+    context "メールアドレスが一致しない場合" do
+      it "招待詳細を閲覧できず403を返す" do
+        invitee.skip_reconfirmation!
+        invitee.update!(email: "changed@example.com")
+
+        sign_in(invitee)
+
+        get invitation_path(invitation)
+
+        expect(response).to have_http_status(:forbidden)
+      end
+    end
+
+    context "ログインしていない場合" do
+      it "ログイン画面へリダイレクトする" do
+        get invitation_path(invitation)
+
+        expect(response).to redirect_to(new_user_session_path)
+      end
+    end
   end
 
   describe "PATCH /invitations/:id/accept" do
@@ -246,6 +367,40 @@ RSpec.describe "Invitations", type: :request do
 
         expect(response).to have_http_status(:forbidden)
         expect(invitation.reload.status).to eq("pending")
+      end
+    end
+
+    context "メールアドレスが一致しない場合" do
+      it "招待を承諾できず403を返す" do
+        invitee.skip_reconfirmation!
+        invitee.update!(email: "changed@example.com")
+
+        sign_in(invitee)
+
+        expect do
+          patch accept_invitation_path(invitation)
+        end.not_to(change { invitation.reload.status })
+
+        expect(response).to have_http_status(:forbidden)
+        expect(invitation.reload.status).to eq("pending")
+      end
+    end
+
+    context "pending以外の招待の場合" do
+      it "招待を承諾できず詳細画面へリダイレクトする" do
+        invitation.update!(
+          status: "cancelled",
+          responded_at: Time.current
+        )
+
+        sign_in(invitee)
+
+        expect do
+          patch accept_invitation_path(invitation)
+        end.not_to(change { invitation.reload.status })
+
+        expect(response).to redirect_to(invitation_path(invitation))
+        expect(flash[:alert]).to be_present
       end
     end
 
@@ -292,6 +447,40 @@ RSpec.describe "Invitations", type: :request do
 
         expect(response).to have_http_status(:forbidden)
         expect(invitation.reload.status).to eq("pending")
+      end
+    end
+
+    context "メールアドレスが一致しない場合" do
+      it "招待を拒否できず403を返す" do
+        invitee.skip_reconfirmation!
+        invitee.update!(email: "changed@example.com")
+
+        sign_in(invitee)
+
+        expect do
+          patch decline_invitation_path(invitation)
+        end.not_to(change { invitation.reload.status })
+
+        expect(response).to have_http_status(:forbidden)
+        expect(invitation.reload.status).to eq("pending")
+      end
+    end
+
+    context "pending以外の招待の場合" do
+      it "招待を拒否できず詳細画面へリダイレクトする" do
+        invitation.update!(
+          status: "cancelled",
+          responded_at: Time.current
+        )
+
+        sign_in(invitee)
+
+        expect do
+          patch decline_invitation_path(invitation)
+        end.not_to(change { invitation.reload.status })
+
+        expect(response).to redirect_to(invitation_path(invitation))
+        expect(flash[:alert]).to be_present
       end
     end
 
