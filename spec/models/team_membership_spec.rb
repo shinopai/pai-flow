@@ -78,6 +78,44 @@ RSpec.describe TeamMembership, type: :model do
 
       expect(membership.user).to eq(user)
     end
+
+    it "担当Projectを複数保持できること" do
+      membership = create(:team_membership)
+      projects = create_list(
+        :project,
+        2,
+        team: membership.team,
+        assignee_membership: membership
+      )
+
+      expect(membership.assigned_projects).to match_array(projects)
+    end
+
+    it "担当Taskを複数保持できること" do
+      membership = create(:team_membership)
+      project = create(:project, team: membership.team)
+      tasks = create_list(
+        :task,
+        2,
+        project:,
+        assignee_membership: membership
+      )
+
+      expect(membership.assigned_tasks).to match_array(tasks)
+    end
+
+    it "Commentを複数保持できること" do
+      membership = create(:team_membership)
+      task = create(:task, project: create(:project, team: membership.team))
+      comments = create_list(
+        :comment,
+        2,
+        task:,
+        team_membership: membership
+      )
+
+      expect(membership.comments).to match_array(comments)
+    end
   end
 
   describe "scopes" do
@@ -86,6 +124,41 @@ RSpec.describe TeamMembership, type: :model do
       create(:team_membership, status: "left", left_at: Time.current)
 
       expect(TeamMembership.active).to contain_exactly(active_membership)
+    end
+  end
+
+  describe "dependent restrictions" do
+    it "担当Projectが存在する場合は削除できないこと" do
+      membership = create(:team_membership)
+      create(
+        :project,
+        team: membership.team,
+        assignee_membership: membership
+      )
+
+      expect do
+        membership.destroy!
+      end.to raise_error(ActiveRecord::DeleteRestrictionError)
+    end
+
+    it "担当Taskが存在する場合は削除できないこと" do
+      membership = create(:team_membership)
+      project = create(:project, team: membership.team)
+      create(:task, project:, assignee_membership: membership)
+
+      expect do
+        membership.destroy!
+      end.to raise_error(ActiveRecord::DeleteRestrictionError)
+    end
+
+    it "Commentが存在する場合は削除できないこと" do
+      membership = create(:team_membership)
+      task = create(:task, project: create(:project, team: membership.team))
+      create(:comment, task:, team_membership: membership)
+
+      expect do
+        membership.destroy!
+      end.to raise_error(ActiveRecord::DeleteRestrictionError)
     end
   end
 end
