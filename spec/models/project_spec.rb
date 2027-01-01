@@ -227,11 +227,23 @@ RSpec.describe Project, type: :model do
       expect(project.errors[:name]).to be_present
     end
 
+    it "nameが100文字ちょうどなら有効であること" do
+      project = build(:project, name: "あ" * 100)
+
+      expect(project).to be_valid
+    end
+
     it "nameが100文字を超える場合は無効であること" do
       project = build(:project, name: "あ" * 101)
 
       expect(project).not_to be_valid
       expect(project.errors[:name]).to be_present
+    end
+
+    it "descriptionが500文字ちょうどなら有効であること" do
+      project = build(:project, description: "あ" * 500)
+
+      expect(project).to be_valid
     end
 
     it "descriptionが500文字を超える場合は無効であること" do
@@ -241,6 +253,12 @@ RSpec.describe Project, type: :model do
       expect(project.errors[:description]).to be_present
     end
 
+    it "descriptionが未設定でも有効であること" do
+      project = build(:project, description: nil)
+
+      expect(project).to be_valid
+    end
+
     it "statusが空の場合は無効であること" do
       project = build(:project, status: nil)
 
@@ -248,11 +266,31 @@ RSpec.describe Project, type: :model do
       expect(project.errors[:status]).to be_present
     end
 
+    %w[順調 リスクあり 要対応 保留中 完了].each do |status|
+      it "statusが#{status}の場合は有効であること" do
+        project = build(:project, status:)
+
+        expect(project).to be_valid
+      end
+    end
+
     it "許可されていないstatusの場合は無効であること" do
       project = build(:project, status: "invalid")
 
       expect(project).not_to be_valid
       expect(project.errors[:status]).to be_present
+    end
+
+    it "due_dateが正常な日付の場合は有効であること" do
+      project = build(:project, due_date: Date.new(2027, 1, 31))
+
+      expect(project).to be_valid
+    end
+
+    it "due_dateが未設定でも有効であること" do
+      project = build(:project, due_date: nil)
+
+      expect(project).to be_valid
     end
 
     it "due_dateに不正な日付を指定した場合は無効であること" do
@@ -282,6 +320,18 @@ RSpec.describe Project, type: :model do
       project = build(:project, assignee_membership: nil)
 
       expect(project).to be_valid
+    end
+
+    it "担当者のTeamMembershipに所属すること" do
+      team = create(:team)
+      membership = create(:team_membership, team:)
+      project = create(
+        :project,
+        team:,
+        assignee_membership: membership
+      )
+
+      expect(project.assignee_membership).to eq(membership)
     end
   end
 end
