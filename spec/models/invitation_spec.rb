@@ -22,8 +22,14 @@ RSpec.describe Invitation, type: :model do
       expect(invitation.errors[:email]).to be_present
     end
 
+    it "メールアドレスが255文字ちょうどなら有効であること" do
+      invitation = build(:invitation, email: "#{'a' * 243}@example.com")
+
+      expect(invitation).to be_valid
+    end
+
     it "メールアドレスが255文字を超える場合は無効であること" do
-      invitation = build(:invitation, email: "#{"a" * 244}@example.com")
+      invitation = build(:invitation, email: "#{'a' * 244}@example.com")
 
       expect(invitation).not_to be_valid
       expect(invitation.errors[:email]).to be_present
@@ -57,10 +63,16 @@ RSpec.describe Invitation, type: :model do
       expect(invitation.errors[:responded_at]).to be_present
     end
 
-    it "pending以外でresponded_atが設定されていれば有効であること" do
-      invitation = build(:invitation, status: "accepted", responded_at: Time.current)
+    %w[accepted declined cancelled].each do |status|
+      it "#{status}の場合にresponded_atが設定されていれば有効であること" do
+        invitation = build(
+          :invitation,
+          status: status,
+          responded_at: Time.current
+        )
 
-      expect(invitation).to be_valid
+        expect(invitation).to be_valid
+      end
     end
   end
 
@@ -84,6 +96,52 @@ RSpec.describe Invitation, type: :model do
       invitation = create(:invitation, invited_by:)
 
       expect(invitation.invited_by).to eq(invited_by)
+    end
+  end
+
+  describe "database constraints" do
+    let(:team) { create(:team) }
+    let(:invitee) { create(:user) }
+    let(:invited_by) { create(:user) }
+
+    it "同一チーム・同一ユーザーへのPending招待は重複登録できないこと" do
+      create(:invitation, team:, invitee:, invited_by:)
+
+      expect do
+        create(:invitation, team:, invitee:, invited_by:)
+      end.to raise_error(ActiveRecord::RecordNotUnique)
+    end
+
+    %w[accepted declined cancelled].each do |status|
+      it "#{status}の招待が存在しても新しいPending招待を登録できること" do
+        create(
+          :invitation,
+          team:,
+          invitee:,
+          invited_by:,
+          status: status,
+          responded_at: Time.current
+        )
+
+        invitation = build(:invitation, team:, invitee:, invited_by:)
+
+        expect(invitation).to be_valid
+        expect { invitation.save! }.not_to raise_error
+      end
+    end
+
+    it "別チームなら同じユーザーへのPending招待を登録できること" do
+      create(:invitation, team:, invitee:, invited_by:)
+
+      another_team_invitation = build(
+        :invitation,
+        team: create(:team),
+        invitee:,
+        invited_by:
+      )
+
+      expect(another_team_invitation).to be_valid
+      expect { another_team_invitation.save! }.not_to raise_error
     end
   end
 end
