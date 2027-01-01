@@ -156,6 +156,38 @@ RSpec.describe User, type: :model do
     end
   end
 
+  describe "task display preferences" do
+    it "タスク表示形式とソート条件が保存されること" do
+      user = create(:user)
+
+      user.update!(
+        last_selected_task_view: "kanban",
+        last_selected_task_sort: "priority"
+      )
+
+      expect(user.reload.last_selected_task_view).to eq("kanban")
+      expect(user.last_selected_task_sort).to eq("priority")
+    end
+
+    it "ユーザーごとにタスク表示形式とソート条件が独立していること" do
+      first_user = create(
+        :user,
+        last_selected_task_view: "kanban",
+        last_selected_task_sort: "priority"
+      )
+      second_user = create(
+        :user,
+        last_selected_task_view: "calendar",
+        last_selected_task_sort: "due_date"
+      )
+
+      expect(first_user.last_selected_task_view).to eq("kanban")
+      expect(first_user.last_selected_task_sort).to eq("priority")
+      expect(second_user.last_selected_task_view).to eq("calendar")
+      expect(second_user.last_selected_task_sort).to eq("due_date")
+    end
+  end
+
   describe "confirmation instructions" do
     it "ユーザー登録時に確認メールの送信日時が保存されること" do
       user = create(:user, confirmed_at: nil)
