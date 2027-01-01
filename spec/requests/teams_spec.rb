@@ -51,20 +51,7 @@ RSpec.describe "Teams", type: :request do
 
   describe "POST /teams/:id/select" do
     context "有効なチーム所属がある場合" do
-      it "選択したチームを保存してチーム画面へリダイレクトする" do
-        team = create(:team)
-        create(:team_membership, team: team, user: user)
-
-        sign_in(user)
-
-        expect do
-          post select_team_path(team)
-        end.to change { user.reload.last_selected_team_id }.from(nil).to(team.id)
-
-        expect(response).to redirect_to(team_path(team))
-      end
-
-      it "選択中のチームを別のチームに切り替えられる" do
+      it "選択中のチームを別のチームに切り替えて保存し、チーム画面へリダイレクトする" do
         current_team = create(:team)
         new_team = create(:team)
 
