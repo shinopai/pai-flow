@@ -10,21 +10,113 @@ RSpec.describe "Users::Registrations", type: :request do
     )
   end
 
-  before do
-    post user_session_path,
-         params: {
-           user: {
-             email: user.email,
-             password: "password123"
-           }
-         }
+  describe "POST /users" do
+    context "入力内容が正しい場合" do
+      it "新規登録に成功し、確認待ちのユーザーが作成されること" do
+        expect do
+          post user_registration_path,
+               params: {
+                 user: {
+                   name: "新規ユーザー",
+                   email: "new@example.com",
+                   password: "password123",
+                   password_confirmation: "password123"
+                 }
+               }
+        end.to change(User, :count).by(1)
 
-    expect(response).to redirect_to("/")
+        created_user = User.find_by!(email: "new@example.com")
 
-    ActionMailer::Base.deliveries.clear
+        expect(response).to be_redirect
+        expect(created_user.name).to eq("新規ユーザー")
+        expect(created_user.confirmed_at).to be_nil
+      end
+    end
+
+    context "入力内容が不正な場合" do
+      it "名前が未入力の場合、登録できないこと" do
+        expect do
+          post user_registration_path,
+               params: {
+                 user: {
+                   name: "",
+                   email: "new@example.com",
+                   password: "password123",
+                   password_confirmation: "password123"
+                 }
+               }
+        end.not_to change(User, :count)
+
+        expect(response).to have_http_status(422)
+      end
+
+      it "登録済みのメールアドレスの場合、登録できないこと" do
+        create(:user, email: "existing@example.com")
+
+        expect do
+          post user_registration_path,
+               params: {
+                 user: {
+                   name: "新規ユーザー",
+                   email: "existing@example.com",
+                   password: "password123",
+                   password_confirmation: "password123"
+                 }
+               }
+        end.not_to change(User, :count)
+
+        expect(response).to have_http_status(422)
+      end
+
+      it "不正なメールアドレスの場合、登録できないこと" do
+        expect do
+          post user_registration_path,
+               params: {
+                 user: {
+                   name: "新規ユーザー",
+                   email: "invalid-email",
+                   password: "password123",
+                   password_confirmation: "password123"
+                 }
+               }
+        end.not_to change(User, :count)
+
+        expect(response).to have_http_status(422)
+      end
+
+      it "パスワード確認が一致しない場合、登録できないこと" do
+        expect do
+          post user_registration_path,
+               params: {
+                 user: {
+                   name: "新規ユーザー",
+                   email: "new@example.com",
+                   password: "password123",
+                   password_confirmation: "different_password"
+                 }
+               }
+        end.not_to change(User, :count)
+
+        expect(response).to have_http_status(422)
+      end
+    end
   end
 
   describe "PATCH /users" do
+    before do
+      post user_session_path,
+           params: {
+             user: {
+               email: user.email,
+               password: "password123"
+             }
+           }
+
+      expect(response).to redirect_to(invitations_path)
+
+      ActionMailer::Base.deliveries.clear
+    end
+
     context "名前の変更" do
       it "名前の変更に成功し、プロフィール設定画面にリダイレクトすること" do
         patch user_registration_path,
