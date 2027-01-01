@@ -66,7 +66,7 @@ RSpec.describe Task, type: :model do
       )
     end
 
-    it "Taskを削除するとSubtask・関連Commentが削除される" do
+    it "Taskを削除するとSubtask・関連Commentが削除されること" do
       expect { task.destroy }
         .to change(Task, :count).by(-2)
         .and change(Comment, :count).by(-2)
@@ -87,11 +87,31 @@ RSpec.describe Task, type: :model do
       expect(task).to be_valid
     end
 
+    it "projectが未設定の場合は無効であること" do
+      task = build(:task, project: nil)
+
+      expect(task).not_to be_valid
+      expect(task.errors[:project]).to be_present
+    end
+
+    it "created_byが未設定の場合は無効であること" do
+      task = build(:task, created_by: nil)
+
+      expect(task).not_to be_valid
+      expect(task.errors[:created_by]).to be_present
+    end
+
     it "titleが空の場合は無効であること" do
       task = build(:task, title: nil)
 
       expect(task).not_to be_valid
       expect(task.errors[:title]).to be_present
+    end
+
+    it "titleが100文字の場合は有効であること" do
+      task = build(:task, title: "あ" * 100)
+
+      expect(task).to be_valid
     end
 
     it "titleが100文字を超える場合は無効であること" do
@@ -101,11 +121,48 @@ RSpec.describe Task, type: :model do
       expect(task.errors[:title]).to be_present
     end
 
+    it "descriptionが500文字の場合は有効であること" do
+      task = build(:task, description: "あ" * 500)
+
+      expect(task).to be_valid
+    end
+
     it "descriptionが500文字を超える場合は無効であること" do
       task = build(:task, description: "あ" * 501)
 
       expect(task).not_to be_valid
       expect(task.errors[:description]).to be_present
+    end
+
+    it "descriptionが未設定でも有効であること" do
+      task = build(:task, description: nil)
+
+      expect(task).to be_valid
+    end
+
+    it "priorityにhighを指定した場合は有効であること" do
+      task = build(:task, priority: "high")
+
+      expect(task).to be_valid
+    end
+
+    it "priorityにmediumを指定した場合は有効であること" do
+      task = build(:task, priority: "medium")
+
+      expect(task).to be_valid
+    end
+
+    it "priorityにlowを指定した場合は有効であること" do
+      task = build(:task, priority: "low")
+
+      expect(task).to be_valid
+    end
+
+    it "priorityが未設定の場合は無効であること" do
+      task = build(:task, priority: nil)
+
+      expect(task).not_to be_valid
+      expect(task.errors[:priority]).to be_present
     end
 
     it "priorityが許可されていない値の場合は無効であること" do
@@ -115,6 +172,31 @@ RSpec.describe Task, type: :model do
       expect(task.errors[:priority]).to be_present
     end
 
+    it "statusにnot_startedを指定した場合は有効であること" do
+      task = build(:task, status: "not_started")
+
+      expect(task).to be_valid
+    end
+
+    it "statusにin_progressを指定した場合は有効であること" do
+      task = build(:task, status: "in_progress")
+
+      expect(task).to be_valid
+    end
+
+    it "statusにcompletedを指定した場合は有効であること" do
+      task = build(:task, status: "completed")
+
+      expect(task).to be_valid
+    end
+
+    it "statusが未設定の場合は無効であること" do
+      task = build(:task, status: nil)
+
+      expect(task).not_to be_valid
+      expect(task.errors[:status]).to be_present
+    end
+
     it "statusが許可されていない値の場合は無効であること" do
       task = build(:task, status: "invalid")
 
@@ -122,11 +204,49 @@ RSpec.describe Task, type: :model do
       expect(task.errors[:status]).to be_present
     end
 
+    it "positionに0を指定した場合は有効であること" do
+      task = build(:task, position: 0)
+
+      expect(task).to be_valid
+    end
+
+    it "positionに正の整数を指定した場合は有効であること" do
+      task = build(:task, position: 10)
+
+      expect(task).to be_valid
+    end
+
     it "positionが負数の場合は無効であること" do
       task = build(:task, position: -1)
 
       expect(task).not_to be_valid
       expect(task.errors[:position]).to be_present
+    end
+
+    it "positionが整数以外の場合は無効であること" do
+      task = build(:task, position: 1.5)
+
+      expect(task).not_to be_valid
+      expect(task.errors[:position]).to be_present
+    end
+
+    it "positionが未設定の場合は無効であること" do
+      task = build(:task, position: nil)
+
+      expect(task).not_to be_valid
+      expect(task.errors[:position]).to be_present
+    end
+
+    it "due_dateに有効な日付を指定した場合は有効であること" do
+      task = build(:task, due_date: Date.current)
+
+      expect(task).to be_valid
+    end
+
+    it "due_dateが未設定でも有効であること" do
+      task = build(:task, due_date: nil)
+
+      expect(task).to be_valid
     end
 
     it "due_dateに不正な日付を指定した場合は無効であること" do
@@ -138,6 +258,17 @@ RSpec.describe Task, type: :model do
 
     it "AssigneeとParent Taskが未設定でも有効であること" do
       task = build(:task, assignee_membership: nil, parent_task: nil)
+
+      expect(task).to be_valid
+    end
+
+    it "同じProjectの通常TaskをParent Taskに指定した場合は有効であること" do
+      parent_task = create(:task)
+      task = build(
+        :task,
+        project: parent_task.project,
+        parent_task:
+      )
 
       expect(task).to be_valid
     end
@@ -238,6 +369,13 @@ RSpec.describe Task, type: :model do
       expect(task.created_by).to eq(user)
     end
 
+    it "担当者のTeamMembershipに所属すること" do
+      membership = create(:team_membership)
+      task = create(:task, assignee_membership: membership)
+
+      expect(task.assignee_membership).to eq(membership)
+    end
+
     it "Parent Taskに所属すること" do
       parent_task = create(:task)
       subtask = create(:task, project: parent_task.project, parent_task:)
@@ -255,6 +393,13 @@ RSpec.describe Task, type: :model do
       )
 
       expect(task.subtasks).to match_array(subtasks)
+    end
+
+    it "複数のCommentを持てること" do
+      task = create(:task)
+      comments = create_list(:comment, 2, task:)
+
+      expect(task.comments).to match_array(comments)
     end
   end
 end
