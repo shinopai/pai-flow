@@ -25,38 +25,37 @@ RSpec.describe "Task searches", type: :request do
          }
   end
 
-  describe "GET /teams/:team_id/tasks/search" do
+  describe "GET /teams/:team_id/search" do
     context "Ownerの場合" do
       it "検索画面のリクエストを処理できる" do
         sign_in(owner)
 
-        get team_search_tasks_path(team)
+        get team_search_path(team)
 
         expect(response).to have_http_status(:ok)
       end
 
-      it "検索条件を指定してリクエストできる" do
+      it "タスクの検索条件を指定してリクエストできる" do
         sign_in(owner)
 
-        get team_search_tasks_path(team),
+        get team_search_path(team),
             params: {
-              keyword: "資料",
-              status: "in_progress",
-              priority: "high"
+              type: "tasks",
+              keyword: "資料"
             }
 
         expect(response).to have_http_status(:ok)
       end
 
-      it "不正な日付を指定した場合は422を返す" do
+      it "不正な検索タイプを指定した場合は400を返す" do
         sign_in(owner)
 
-        get team_search_tasks_path(team),
+        get team_search_path(team),
             params: {
-              due_date_from: "invalid"
+              type: "invalid"
             }
 
-        expect(response).to have_http_status(:unprocessable_content)
+        expect(response).to have_http_status(:bad_request)
       end
     end
 
@@ -72,7 +71,7 @@ RSpec.describe "Task searches", type: :request do
 
         sign_in(guest)
 
-        get team_search_tasks_path(team)
+        get team_search_path(team)
 
         expect(response).to have_http_status(:ok)
       end
@@ -84,7 +83,7 @@ RSpec.describe "Task searches", type: :request do
 
         sign_in(user)
 
-        get team_search_tasks_path(team)
+        get team_search_path(team)
 
         expect(response).to have_http_status(:forbidden)
       end
@@ -92,7 +91,7 @@ RSpec.describe "Task searches", type: :request do
 
     context "ログインしていない場合" do
       it "ログイン画面へリダイレクトする" do
-        get team_search_tasks_path(team)
+        get team_search_path(team)
 
         expect(response).to redirect_to(new_user_session_path)
       end

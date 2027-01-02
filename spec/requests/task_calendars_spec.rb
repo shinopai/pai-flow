@@ -86,7 +86,7 @@ RSpec.describe "Task Calendars", type: :request do
         )
       end
 
-      it "選択月に期限のあるタスクがある場合は空表示を行わない" do
+      it "選択月に期限のあるタスクがある場合は該当日に表示する" do
         task = create(
           :task,
           project: project,
@@ -100,31 +100,39 @@ RSpec.describe "Task Calendars", type: :request do
         get calendar_path
 
         expect(response).to have_http_status(:ok)
-        expect(response.body).to include(task.title)
-        expect(response.body).not_to include(
-          "この月に期限が設定されたタスクはありません。"
+
+        calendar_day = Nokogiri::HTML(response.body).at_css(
+          '.task-calendar__day[data-date="2026-12-15"]'
         )
+
+        expect(calendar_day).not_to be_nil
+
+        task_titles = calendar_day.css(".task-calendar__task-title").map do |element|
+          element.text.strip
+        end
+
+        expect(task_titles).to include(task.title)
       end
 
       it "隣接月だけに期限のあるタスクがある場合は空表示を行う" do
-  task = create(
-    :task,
-    project: project,
-    created_by: owner,
-    title: "翌月のタスク",
-    due_date: Date.new(2027, 1, 1)
-  )
+        task = create(
+          :task,
+          project: project,
+          created_by: owner,
+          title: "翌月のタスク",
+          due_date: Date.new(2027, 1, 1)
+        )
 
-  sign_in(owner)
+        sign_in(owner)
 
-  get calendar_path
+        get calendar_path
 
-  expect(response).to have_http_status(:ok)
-  expect(response.body).to include(task.title)
-  expect(response.body).to include(
-    "この月に期限が設定されたタスクはありません。"
-  )
-end
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include(task.title)
+        expect(response.body).to include(
+          "この月に期限が設定されたタスクはありません。"
+        )
+      end
 
       it "期限のあるタスクを該当日に表示する" do
         task = create(
