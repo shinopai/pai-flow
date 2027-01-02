@@ -38,22 +38,26 @@ RSpec.describe "Comments", type: :request do
          }
   end
 
+  def create_commenter(role)
+    return owner if role == "owner"
+
+    member = create(:user, confirmed_at: Time.current)
+
+    create(
+      :team_membership,
+      team: team,
+      user: member,
+      role: "member"
+    )
+
+    member
+  end
+
   describe "POST /teams/:team_id/projects/:project_id/tasks/:task_id/comments" do
     context "Owner・Memberの場合" do
       %w[owner member].each do |role|
         it "#{role}はタスクにコメントを投稿できる" do
-          user = if role == "owner"
-                   owner
-                 else
-                   member = create(:user, confirmed_at: Time.current)
-                   create(
-                     :team_membership,
-                     team: team,
-                     user: member,
-                     role: "member"
-                   )
-                   member
-                 end
+          user = create_commenter(role)
 
           sign_in(user)
 
@@ -125,6 +129,29 @@ RSpec.describe "Comments", type: :request do
       end
     end
 
+    context "チームを退出した場合" do
+      it "コメントを投稿できず403を返す" do
+        member = create(:user, confirmed_at: Time.current)
+        membership = create(
+          :team_membership,
+          team: team,
+          user: member,
+          role: "member"
+        )
+
+        Teams::LeaveService.call(team_membership: membership)
+
+        sign_in(member)
+
+        expect do
+          post team_project_task_comments_path(team, project, task),
+               params: { comment: { body: "テストコメント" } }
+        end.not_to change(Comment, :count)
+
+        expect(response).to have_http_status(:forbidden)
+      end
+    end
+
     context "アーカイブ済みプロジェクトの場合" do
       it "コメントを投稿できず403を返す" do
         project.update!(archived_at: Time.current)
@@ -147,6 +174,19 @@ RSpec.describe "Comments", type: :request do
         expect do
           post team_project_task_comments_path(team, project, task),
                params: { comment: { body: "" } }
+        end.not_to change(Comment, :count)
+
+        expect(response).to have_http_status(:unprocessable_content)
+
+        expect(response.body).to include("form__error")
+      end
+
+      it "空白だけの本文では投稿できずエラーを表示する" do
+        sign_in(owner)
+
+        expect do
+          post team_project_task_comments_path(team, project, task),
+               params: { comment: { body: "   " } }
         end.not_to change(Comment, :count)
 
         expect(response).to have_http_status(:unprocessable_content)
@@ -219,6 +259,18 @@ RSpec.describe "Comments", type: :request do
         expect(response.body).to include(body)
         expect(response.body).to include("form__error")
       end
+
+      it "空白だけの本文では更新できずエラーを表示する" do
+        sign_in(owner)
+
+        patch team_project_task_comment_path(team, project, task, comment),
+              params: { comment: { body: "   " } }
+
+        expect(comment.reload.body).to eq("変更前のコメント")
+        expect(response).to have_http_status(:unprocessable_content)
+
+        expect(response.body).to include("form__error")
+      end
     end
 
     context "他のユーザーの場合" do
@@ -241,6 +293,81 @@ RSpec.describe "Comments", type: :request do
         owner_membership.update!(role: "guest")
 
         sign_in(owner)
+
+        patch team_project_task_comment_path(team, project, task, comment),
+              params: { comment: { body: "不正な更新" } }
+
+        expect(response).to have_http_status(:forbidden)
+        expect(comment.reload.body).to eq("変更前のコメント")
+      end
+    end
+
+    context "チームを退出した場合" do
+      let!(:member) { create(:user, confirmed_at: Time.current) }
+      let!(:membership) do
+        create(
+          :team_membership,
+          team: team,
+          user: member,
+          role: "member"
+        )
+      end
+      let!(:comment) do
+        create(
+          :comment,
+          task: task,
+          team_membership: membership,
+          body: "変更前のコメント"
+        )
+      end
+
+      it "過去のコメントを更新できず403を返す" do
+        Teams::LeaveService.call(team_membership: membership)
+
+        sign_in(member)
+
+        patch team_project_task_comment_path(team, project, task, comment),
+              params: { comment: { body: "不正な更新" } }
+
+        expect(response).to have_http_status(:forbidden)
+        expect(comment.reload.body).to eq("変更前のコメント")
+      end
+    end
+
+    context "再参加した場合" do
+      let!(:member) { create(:user, confirmed_at: Time.current) }
+      let!(:old_membership) do
+        create(
+          :team_membership,
+          team: team,
+          user: member,
+          role: "member"
+        )
+      end
+      let!(:comment) do
+        create(
+          :comment,
+          task: task,
+          team_membership: old_membership,
+          body: "変更前のコメント"
+        )
+      end
+
+      it "以前の所属に紐づくコメントを更新できず403を返す" do
+        Teams::LeaveService.call(team_membership: old_membership)
+
+        new_membership = create(
+          :team_membership,
+          team: team,
+          user: member,
+          role: "member"
+        )
+
+        expect(new_membership).not_to eq(old_membership)
+        expect(old_membership.reload.status).to eq("left")
+        expect(new_membership.status).to eq("active")
+
+        sign_in(member)
 
         patch team_project_task_comment_path(team, project, task, comment),
               params: { comment: { body: "不正な更新" } }
@@ -278,6 +405,16 @@ RSpec.describe "Comments", type: :request do
         patch team_project_task_comment_path(team, project, task, another_comment)
 
         expect(response).to have_http_status(:not_found)
+      end
+    end
+
+    context "ログインしていない場合" do
+      it "ログイン画面へリダイレクトする" do
+        patch team_project_task_comment_path(team, project, task, comment),
+              params: { comment: { body: "不正な更新" } }
+
+        expect(response).to redirect_to(new_user_session_path)
+        expect(comment.reload.body).to eq("変更前のコメント")
       end
     end
   end
@@ -335,6 +472,79 @@ RSpec.describe "Comments", type: :request do
       end
     end
 
+    context "チームを退出した場合" do
+      let!(:member) { create(:user, confirmed_at: Time.current) }
+      let!(:membership) do
+        create(
+          :team_membership,
+          team: team,
+          user: member,
+          role: "member"
+        )
+      end
+      let!(:comment) do
+        create(
+          :comment,
+          task: task,
+          team_membership: membership
+        )
+      end
+
+      it "過去のコメントを削除できず403を返す" do
+        Teams::LeaveService.call(team_membership: membership)
+
+        sign_in(member)
+
+        expect do
+          delete team_project_task_comment_path(team, project, task, comment)
+        end.not_to change(Comment, :count)
+
+        expect(response).to have_http_status(:forbidden)
+      end
+    end
+
+    context "再参加した場合" do
+      let!(:member) { create(:user, confirmed_at: Time.current) }
+      let!(:old_membership) do
+        create(
+          :team_membership,
+          team: team,
+          user: member,
+          role: "member"
+        )
+      end
+      let!(:comment) do
+        create(
+          :comment,
+          task: task,
+          team_membership: old_membership
+        )
+      end
+
+      it "以前の所属に紐づくコメントを削除できず403を返す" do
+        Teams::LeaveService.call(team_membership: old_membership)
+
+        new_membership = create(
+          :team_membership,
+          team: team,
+          user: member,
+          role: "member"
+        )
+
+        expect(new_membership).not_to eq(old_membership)
+        expect(old_membership.reload.status).to eq("left")
+        expect(new_membership.status).to eq("active")
+
+        sign_in(member)
+
+        expect do
+          delete team_project_task_comment_path(team, project, task, comment)
+        end.not_to change(Comment, :count)
+
+        expect(response).to have_http_status(:forbidden)
+      end
+    end
+
     context "アーカイブ済みプロジェクトの場合" do
       it "コメントを削除できず403を返す" do
         project.update!(archived_at: Time.current)
@@ -365,6 +575,16 @@ RSpec.describe "Comments", type: :request do
         end.not_to change(Comment, :count)
 
         expect(response).to have_http_status(:not_found)
+      end
+    end
+
+    context "ログインしていない場合" do
+      it "ログイン画面へリダイレクトする" do
+        expect do
+          delete team_project_task_comment_path(team, project, task, comment)
+        end.not_to change(Comment, :count)
+
+        expect(response).to redirect_to(new_user_session_path)
       end
     end
   end
