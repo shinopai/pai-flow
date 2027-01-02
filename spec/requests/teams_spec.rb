@@ -123,6 +123,86 @@ RSpec.describe "Teams", type: :request do
       end
     end
 
+    context "ダッシュボードの表示内容" do
+      it "自分に割り当てられた期限内のタスクとプロジェクトを表示する" do
+        team = create(:team)
+        membership = create(
+          :team_membership,
+          team: team,
+          user: user
+        )
+        project = create(
+          :project,
+          team: team,
+          created_by: user,
+          name: "表示対象プロジェクト"
+        )
+        create(
+          :task,
+          project: project,
+          created_by: user,
+          assignee_membership: membership,
+          title: "表示対象タスク",
+          due_date: Date.current
+        )
+
+        sign_in(user)
+
+        get team_path(team)
+
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include("表示対象タスク")
+        expect(response.body).to include("表示対象プロジェクト")
+      end
+
+      it "自分のタスクと進行中プロジェクトがない場合は空表示を出す" do
+        team = create(:team)
+        create(:team_membership, team: team, user: user)
+
+        sign_in(user)
+
+        get team_path(team)
+
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include("期限が近いタスクはありません。")
+        expect(response.body).to include("プロジェクトはまだありません。")
+      end
+
+      it "別チームのタスクとプロジェクトを表示しない" do
+        team = create(:team)
+        create(:team_membership, team: team, user: user)
+
+        other_team = create(:team)
+        other_membership = create(
+          :team_membership,
+          team: other_team,
+          user: user
+        )
+        other_project = create(
+          :project,
+          team: other_team,
+          created_by: user,
+          name: "別チームのプロジェクト"
+        )
+        create(
+          :task,
+          project: other_project,
+          created_by: user,
+          assignee_membership: other_membership,
+          title: "別チームのタスク",
+          due_date: Date.current
+        )
+
+        sign_in(user)
+
+        get team_path(team)
+
+        expect(response).to have_http_status(:ok)
+        expect(response.body).not_to include("別チームのタスク")
+        expect(response.body).not_to include("別チームのプロジェクト")
+      end
+    end
+
     context "有効なチーム所属がない場合" do
       it "チーム画面を表示できず403を返す" do
         team = create(:team)
